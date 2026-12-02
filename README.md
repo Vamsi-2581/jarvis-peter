@@ -1,5 +1,7 @@
 # JARVIS Core — Peter Ecosystem
 
+[हिन्दी](README.hi.md)
+
 An open-source, JARVIS-style personal AI assistant for the Apple ecosystem: a **desktop core** on your PC/Mac, a **mobile client** on your phone, and a **Swift iOS bridge** that brings real iPhone + Apple Watch data (battery, heart rate via HealthKit) into one device mesh.
 
 ```
