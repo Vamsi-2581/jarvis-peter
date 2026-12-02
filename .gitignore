@@ -1,0 +1,19 @@
+# Secrets & runtime files (kabhi commit mat karna)
+pair_token.txt
+config.json
+.env
+*.log
+tunnel.log
+*.state.json
+.hermes_rpc
+screen_*.png
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Local Netlify / OS
+.netlify
+.DS_Store
+Thumbs.db
