@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "theme": "red",
+  "accent": [0, 217, 255],
+  "animations": true,
+  "voice_enabled": true,
+  "low_battery_threshold": 20,
+  "auto_lock_pc": false,
+  "welcome": "Good morning, Peter. All systems nominal."
+}
