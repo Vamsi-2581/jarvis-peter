@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JARVIS // DISPLAY</title>
+<style>
+:root{--b:#00d9ff;--b2:#74f5ff;--red:#ff304f;--green:#69ffc0;--amber:#ffd76b;--bg:#02060a;--panel:rgba(7,14,21,.82);--line:rgba(91,225,255,.16);--muted:#7892a2;--text:#eaf9ff}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 20%,rgba(0,120,170,.16),transparent 55%),var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;overflow:hidden}
+.wrap{max-width:1100px;margin:0 auto;height:100%;display:grid;grid-template-rows:auto 1fr auto;padding:18px 22px}
+.head{display:flex;justify-content:space-between;align-items:center}
+.eyebrow{font-size:11px;letter-spacing:4px;color:var(--b2);font-weight:800}
+.title{font-size:26px;font-weight:900;letter-spacing:2px;text-shadow:0 0 22px rgba(0,217,255,.4)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 12px currentColor;margin-left:8px}
+.dot.ok{background:var(--green);color:var(--green)}
+.main{display:grid;grid-template-columns:1fr 320px;gap:22px;align-items:center;min-height:0}
+.voice-stage{display:grid;place-items:center;height:100%;position:relative}
+.orb{width:280px;height:280px;border-radius:50%;display:grid;place-items:center;position:relative;border:1px solid rgba(0,217,255,.25);background:radial-gradient(circle,rgba(255,48,79,.18),rgba(0,217,255,.04) 55%,transparent 72%);box-shadow:0 0 60px rgba(0,217,255,.12),inset 0 0 50px rgba(255,48,79,.08);transition:transform .15s}
+.orb.listening{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);box-shadow:0 0 60px rgba(0,217,255,.12),inset 0 0 50px rgba(255,48,79,.08)}50%{transform:scale(1.05);box-shadow:0 0 90px rgba(0,217,255,.25),inset 0 0 70px rgba(255,48,79,.16)}}
+.orb-core{font-size:80px;color:var(--red);text-shadow:0 0 30px rgba(255,48,79,.5)}
+.transcript{position:absolute;bottom:-10px;left:0;right:0;text-align:center;font-size:22px;font-weight:600;line-height:1.4;min-height:60px;padding:0 20px;text-shadow:0 0 14px rgba(0,217,255,.3)}
+.transcript .final{color:var(--b2)}
+.transcript .partial{color:var(--muted);font-style:italic}
+.right{display:flex;flex-direction:column;gap:14px;overflow:auto}
+.card{border:1px solid var(--line);background:var(--panel);padding:14px}
+.section{font-size:10px;letter-spacing:1.6px;font-weight:900;color:var(--b2);margin-bottom:10px}
+.dev{padding:9px 11px;border:1px solid rgba(0,217,255,.1);background:rgba(0,217,255,.025);margin-top:7px;font-size:12px}
+.dev .meta{font-size:9px;color:var(--muted);margin-top:3px}
+.footer{display:flex;gap:12px;align-items:center;font-size:11px;color:var(--muted)}
+.alert{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:rgba(255,48,79,.12);border:1px solid rgba(255,48,79,.4);color:#ff9cab;padding:12px 18px;font-size:13px;font-weight:700;display:none;z-index:99;box-shadow:0 0 30px rgba(255,48,79,.2)}
+.alert.show{display:block;animation:drop .4s ease}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-20px)}to{opacity:1;transform:translate(-50%,0)}}
+.log{height:120px;overflow:auto;font:9px/1.5 ui-monospace,monospace;white-space:pre-wrap;color:#a8edff;background:rgba(0,0,0,.2);padding:8px;border:1px solid rgba(0,217,255,.08)}
+.scan{position:fixed;inset:0;pointer-events:none;opacity:.06;background:repeating-linear-gradient(to bottom,transparent 0,transparent 3px,rgba(120,220,255,.15) 4px)}
+</style>
+</head>
+<body>
+<div class="scan"></div>
+<div class="alert" id="alert"></div>
+<div class="wrap">
+  <div class="head">
+    <div><div class="eyebrow">JARVIS // INTERACTIVE DISPLAY</div><div class="title">VOICE CONSOLE<span id="statusDot" class="dot"></span></div></div>
+    <div style="font-size:10px;color:var(--muted)" id="clock">--:--:--</div>
+  </div>
+  <div class="main">
+    <div class="voice-stage">
+      <div class="orb" id="orb"><div class="orb-core">✦</div></div>
+      <div class="transcript" id="transcript"><span class="final"></span><span class="partial"></span></div>
+    </div>
+    <div class="right">
+      <div class="card"><div class="section">DEVICE MESH</div><div id="devices"><div style="font-size:11px;color:var(--muted)">Loading…</div></div></div>
+      <div class="card"><div class="section">LIVE EVENTS</div><div class="log" id="log">Waiting…</div></div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Core: <b>localhost:8770</b></span>
+    <span id="wsStatus">WS: connecting…</span>
+    <span style="margin-left:auto">Open on phone → tap VOICE. Speak. Watch it here.</span>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const ORB = $('orb'), TR = $('transcript'), LOG = $('log'), DEV = $('devices'), ALERT = $('alert');
+let lastAlert = 0;
+
+setInterval(() => $('clock').textContent = new Date().toLocaleTimeString(), 1000);
+
+async function pollVoice() {
+  try {
+    const r = await fetch('/api/voice/state', {cache:'no-store'});
+    const v = await r.json();
+    ORB.classList.toggle('listening', !!v.active);
+    $('statusDot').className = 'dot ok';
+    TR.innerHTML = `<span class="final">${escapeHtml(v.final||'')}</span><span class="partial">${v.active && !v.final ? ' '+(v.text||'…listening') : ''}</span>`;
+  } catch(e) { $('statusDot').className = 'dot'; }
+}
+async function pollDevices() {
+  try {
+    const r = await fetch('/api/telemetry', {cache:'no-store'});
+    const d = await r.json();
+    const arr = Object.values(d.devices || {});
+    if (!arr.length) { DEV.innerHTML = '<div style="font-size:11px;color:var(--muted)">No devices yet.</div>'; return; }
+    DEV.innerHTML = arr.map(x => {
+      const b = x.battery?.percent;
+      const low = b!=null && b<=20;
+      return `<div class="dev"><div>${escapeHtml(x.device_name||x.kind||'device')} ${x.online?'🟢':'🔴'}</div>
+        <div class="meta">${x.kind} • ${b!=null?('🔋'+b+'%'+(low?' ⚠️ LOW':'')):'—'}</div></div>`;
+    }).join('');
+  } catch(e) {}
+}
+
+// WebSocket for live events + low battery alerts
+let ws;
+function connect() {
+  ws = new WebSocket('ws://' + location.host + '/ws/events?token=display');
+  ws.onopen = () => { $('wsStatus').textContent = 'WS: online'; };
+  ws.onmessage = e => {
+    let d; try { d = JSON.parse(e.data); } catch(_) { return; }
+    if (d.type === 'notification' && d.notification?.level === 'warn') {
+      showAlert(d.notification.title + ' — ' + d.notification.body);
+    }
+    addLog((d.type||'event') + ': ' + JSON.stringify(d).slice(0,120));
+  };
+  ws.onclose = () => { $('wsStatus').textContent = 'WS: reconnecting…'; setTimeout(connect, 2500); };
+}
+function showAlert(msg) {
+  ALERT.textContent = '⚠️ ' + msg;
+  ALERT.classList.add('show');
+  clearTimeout(lastAlert);
+  lastAlert = setTimeout(() => ALERT.classList.remove('show'), 5000);
+}
+function addLog(line) { LOG.textContent = '['+new Date().toLocaleTimeString()+'] '+line+'\n'+LOG.textContent; }
+function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+pollVoice(); pollDevices(); connect();
+setInterval(pollVoice, 700);
+setInterval(pollDevices, 4000);
+</script>
+</body>
+</html>
