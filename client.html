@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0204">
+<title>JARVIS</title>
+<meta name="jarvis-core" content="https://YOUR-CORE-URL">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700;900&family=Orbitron:wght@500;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#ff1744;--red2:#ff4569;--gold:#ffd54a;--green:#69ffc0;--cyan:#74f5ff;
+  --bg:#050102;--panel:rgba(14,3,6,.74);--line:rgba(255,23,68,.2);
+  --muted:#9a7d83;--text:#f3dde1;--glow:rgba(255,23,68,.3);
+  --c-spider:#ffffff;--c-reactor:#ff1744;--c-ring1:#ff1744;--c-ring2:#ffd54a;--c-ring3:#74f5ff;
+  --c-chip:#ff1744;--c-text:#f3dde1;--c-bg:#050102;--c-panel:rgba(14,3,6,.74);--c-line:rgba(255,23,68,.2);--c-grid:#ff1744
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Rajdhani',sans-serif;background:var(--c-bg);color:var(--c-text);overflow:hidden;height:100vh;position:relative;font-size:16px}
+.bg{position:fixed;inset:0;z-index:0}
+.bg .vig{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,color-mix(in srgb,var(--c-reactor) 12%,transparent),transparent 55%),radial-gradient(circle at 50% 44%,transparent 40%,#030101 94%)}
+.bg .grid{position:absolute;inset:-30%;opacity:.09;background-image:linear-gradient(color-mix(in srgb,var(--c-grid) 55%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--c-grid) 55%,transparent) 1px,transparent 1px);background-size:46px 46px;mask-image:radial-gradient(circle at 50% 44%,#000 14%,transparent 68%);-webkit-mask-image:radial-gradient(circle at 50% 44%,#000 14%,transparent 68%);animation:drift 50s linear infinite}
+@keyframes drift{to{transform:translate(46px,46px)}}
+.bg .web{position:absolute;inset:0;background:conic-gradient(from 0deg at 50% 44%,transparent 0 9deg,rgba(255,23,68,.04) 10deg 11deg,transparent 12deg 29deg,rgba(255,23,68,.04) 30deg 31deg,transparent 32deg 59deg,rgba(255,23,68,.04) 60deg 61deg,transparent 62deg 89deg,rgba(255,23,68,.04) 90deg 91deg,transparent 92deg 119deg,rgba(255,23,68,.04) 120deg 121deg,transparent 122deg 149deg,rgba(255,23,68,.04) 150deg 151deg,transparent 152deg 179deg,rgba(255,23,68,.04) 180deg 181deg,transparent 182deg 209deg,rgba(255,23,68,.04) 210deg 211deg,transparent 212deg 239deg,rgba(255,23,68,.04) 240deg 241deg,transparent 242deg 269deg,rgba(255,23,68,.04) 270deg 271deg,transparent 272deg 299deg,rgba(255,23,68,.04) 300deg 301deg,transparent 302deg 329deg,rgba(255,23,68,.04) 330deg 331deg,transparent 332deg 359deg),repeating-radial-gradient(circle at 50% 44%,transparent 0 90px,rgba(255,23,68,.03) 91px 92px,transparent 93px)}
+.orbit{position:absolute;inset:0}.orbit i{position:absolute;width:3px;height:3px;background:var(--c-reactor);border-radius:50%;left:50%;top:44%;box-shadow:0 0 6px var(--glow);animation:orb linear infinite}
+@keyframes orb{from{transform:rotate(0) translateX(var(--r)) rotate(0)}to{transform:rotate(360deg) translateX(var(--r)) rotate(-360deg)}}
+.sweep{position:fixed;left:0;right:0;height:120px;z-index:2;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(255,23,68,.06),transparent);animation:swp 7s linear infinite}
+@keyframes swp{0%{top:-120px}100%{top:100%}}
+.ticker{position:fixed;bottom:42px;left:0;right:0;z-index:7;overflow:hidden;white-space:nowrap;font-family:'Orbitron',sans-serif;font-size:7px;letter-spacing:2px;color:var(--muted);border-top:1px solid var(--c-line);border-bottom:1px solid var(--c-line);background:rgba(6,1,3,.7);padding:3px 0}
+.ticker span{display:inline-block;padding-left:100%;animation:tick 22s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+.corner{position:fixed;width:20px;height:20px;border:1.5px solid var(--c-reactor);z-index:5;opacity:.45}
+.corner.tl{top:10px;left:10px;border-right:0;border-bottom:0}.corner.tr{top:10px;right:10px;border-left:0;border-bottom:0}.corner.bl{bottom:10px;left:10px;border-right:0;border-top:0}.corner.br{bottom:10px;right:10px;border-left:0;border-top:0}
+.dlabel{position:fixed;z-index:5;font-family:'Orbitron',sans-serif;font-size:6px;letter-spacing:1px;color:var(--muted)}
+.dlabel.tl{top:14px;left:36px}.dlabel.tr{top:14px;right:36px;text-align:right}.dlabel.bl{bottom:54px;left:36px}.dlabel.br{bottom:54px;right:36px;text-align:right}
+.top{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;justify-content:space-between;align-items:flex-start;padding:16px 20px 0}
+.eyebrow{font-size:8px;letter-spacing:5px;color:var(--muted);font-family:'Orbitron',sans-serif}
+.title{font-family:'Orbitron',sans-serif;font-size:21px;font-weight:900;letter-spacing:4px;color:var(--c-text)}
+.subtitle{font-size:8px;color:var(--muted);letter-spacing:2px}
+.pill{display:flex;align-items:center;gap:6px;border:1px solid var(--c-line);padding:5px 9px;font-size:7px;letter-spacing:1px;color:var(--c-reactor);font-family:'Orbitron',sans-serif}
+.dot{width:6px;height:6px;background:var(--c-reactor);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);animation:blink 1.5s infinite}
+@keyframes blink{50%{opacity:.3}}
+
+/* REACTOR HUD center */
+.hud{position:fixed;top:46%;left:50%;transform:translate(-50%,-50%);z-index:4;width:min(360px,84vw);height:min(360px,84vw);display:grid;place-items:center}
+.hud .layer{position:absolute;inset:0;width:100%;height:100%}
+.spin{transform-origin:center;animation:spin 30s linear infinite}
+.spin-r{transform-origin:center;animation:spin 18s linear infinite reverse}
+.spin-s{transform-origin:center;animation:spin 46s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.wave{position:absolute;inset:0;margin:auto;width:30%;height:30%;border-radius:50%;border:1px solid var(--c-reactor);opacity:0;animation:wave 3s ease-out infinite}
+.wave:nth-child(2){animation-delay:1s}.wave:nth-child(3){animation-delay:2s}
+@keyframes wave{0%{transform:scale(.3);opacity:.6}100%{transform:scale(3.2);opacity:0}}
+.core{position:relative;z-index:3;width:46%;height:46%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,var(--c-reactor),rgba(8,2,4,.96) 66%);border:1.5px solid var(--c-reactor);box-shadow:0 0 40px var(--glow),inset 0 0 30px color-mix(in srgb,var(--c-reactor) 50%,transparent);transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s,filter .5s}
+.core img{width:92%;height:92%;object-fit:contain;filter:brightness(0) invert(1) drop-shadow(0 0 8px #fff) drop-shadow(0 0 20px var(--c-reactor));opacity:.95}
+.core small{position:absolute;bottom:7%;font-size:6px;letter-spacing:3px;color:var(--c-reactor);font-family:'Orbitron',sans-serif}
+
+/* Spin states */
+.hud.collapsed .spin{animation-duration:60s}.hud.collapsed .spin-r{animation-duration:36s}.hud.collapsed .spin-s{animation-duration:92s}
+.hud.half .spin{animation-duration:30s}.hud.half .spin-r{animation-duration:18s}.hud.half .spin-s{animation-duration:46s}
+.hud.full .spin{animation-duration:12s}.hud.full .spin-r{animation-duration:8s}.hud.full .spin-s{animation-duration:20s}
+.hud.collapsed .wave{display:none}.hud.collapsed .pie{opacity:0}.hud.collapsed .chip{opacity:0;pointer-events:none}
+.hud.collapsed .minigrid{opacity:0;pointer-events:none}
+.hud.half .pie{opacity:1}.hud.half .chip{opacity:1;pointer-events:auto}
+.hud.full .pie{opacity:1}.hud.full .chip{opacity:1;pointer-events:auto}
+.hud.collapsed .core{transform:scale(.75);box-shadow:0 0 20px var(--glow)}
+.hud.half .core{transform:scale(1);box-shadow:0 0 40px var(--glow),inset 0 0 30px color-mix(in srgb,var(--c-reactor) 50%,transparent)}
+.hud.full .core{transform:scale(1.1);box-shadow:0 0 70px var(--glow),inset 0 0 40px color-mix(in srgb,var(--c-reactor) 60%,transparent);filter:brightness(1.15)}
+.pie circle{fill:none;stroke-width:4;transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .8s ease}
+.pie .track{stroke:rgba(255,255,255,.04)}
+.pie .fill{stroke-linecap:round}
+.pie .fill.cpu{stroke:url(#gCpu)}.pie .fill.ram{stroke:url(#gRam)}.pie .fill.gpu{stroke:url(#gGpu)}
+.pie .lbl{font-size:6px;fill:var(--muted);font-family:'Orbitron',sans-serif;letter-spacing:1px}
+.pie .val{font-size:10px;fill:var(--c-text);font-family:'Orbitron',sans-serif;font-weight:700}
+.bracket{position:absolute;inset:8%;border:1px solid rgba(255,23,68,.15);clip-path:polygon(0 12px,12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px))}
+.chip{position:absolute;z-index:6;width:58px;border:1px solid var(--c-line);background:var(--c-panel);padding:4px 6px;clip-path:polygon(0 6px,6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px))}
+.chip .k{font-size:6px;letter-spacing:1px;color:var(--muted);font-family:'Orbitron',sans-serif}
+.chip .v{font-size:12px;font-weight:700;color:var(--c-chip)}
+.chip.cpu{top:-1%;left:50%;transform:translateX(-50%)}.chip.gpu{top:35%;right:-3%}.chip.disk{bottom:-1%;left:50%;transform:translateX(-50%)}.chip.net{top:35%;left:-3%}.chip.batt{bottom:15%;right:5%}
+
+/* MINI GRAPH GRID (compact, bottom) */
+.minigrid{position:fixed;left:8px;right:8px;bottom:52px;z-index:4;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.mg{border:1px solid var(--c-line);background:var(--c-panel);padding:5px 6px;
+  clip-path:polygon(0 5px,5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px))}
+.mg .mh{display:flex;justify-content:space-between;font-size:6.5px;letter-spacing:1px;font-family:'Orbitron',sans-serif;color:var(--c-reactor);margin-bottom:2px}
+.mg .mv{font-weight:700;color:var(--c-text)}
+.mg svg{width:100%;height:26px;display:block}
+
+/* FUTURISTIC NAV ICONS */
+.nav-ico{width:44px;height:44px;display:grid;place-items:center;cursor:pointer;border:1px solid transparent;color:var(--muted);background:rgba(14,3,6,.4);transition:.18s;clip-path:polygon(0 7px,7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%)}
+.nav-ico svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav-ico:hover,.nav-ico.active{color:var(--c-reactor);border-color:var(--c-line);background:rgba(255,23,68,.06)}
+.nav-ico.expand{color:var(--c-reactor);border-color:var(--c-reactor);background:rgba(255,23,68,.12)}
+.nav-ico .tip{position:absolute;left:52px;white-space:nowrap;font-size:7px;letter-spacing:2px;font-family:'Orbitron',sans-serif;color:var(--c-reactor);opacity:0;transform:translateX(-8px);transition:.2s;pointer-events:none}
+.rail.right .nav-ico .tip{left:auto;right:52px;transform:translateX(8px)}
+.nav-ico.show-tip .tip{opacity:1;transform:translateX(0)}
+/* SCREENS (full-screen apps) */
+.hidden{display:none!important}
+.screen{position:fixed;inset:0;z-index:15;background:var(--c-bg);display:none;flex-direction:column;overflow:auto}
+.screen.active{display:flex;animation:screenIn .5s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes screenIn{0%{clip-path:polygon(0 50%,100% 50%,100% 50%,0 50%);opacity:0}100%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);opacity:1}}
+.screen-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--c-line);background:rgba(8,2,4,.6);position:sticky;top:0;z-index:2}
+.screen-head .spider{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 0 6px var(--c-reactor))}
+.screen-head .st{font-family:'Orbitron',sans-serif;font-size:17px;font-weight:900;letter-spacing:3px;color:var(--c-text)}
+.screen-head .sb{margin-left:auto;font-size:7px;letter-spacing:2px;color:var(--muted);font-family:'Orbitron',sans-serif}
+.screen-head .back{border:1px solid var(--c-line);padding:8px 14px;font-size:11px;letter-spacing:2px;color:var(--c-reactor);cursor:pointer;font-family:'Orbitron',sans-serif;margin-left:auto}
+.screen-head .back:hover{border-color:var(--c-reactor);background:rgba(255,23,68,.1)}
+.screen-body{flex:1;padding:20px;overflow:auto}
+.card{border:1px solid var(--c-line);padding:15px;margin-bottom:12px;background:rgba(255,23,68,.02)}
+.sec{font-size:11px;letter-spacing:2px;color:var(--c-reactor);font-weight:800;margin-bottom:10px;font-family:'Orbitron',sans-serif}
+.metric{font-size:13px;display:flex;justify-content:space-between;margin-bottom:5px;font-family:'Orbitron',sans-serif}
+.metric b{color:var(--c-text)}
+.bar{height:5px;background:rgba(255,255,255,.07);margin-bottom:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--c-chip),var(--c-reactor));width:0;transition:width .7s}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.btn{border:1px solid var(--c-line);padding:14px 8px;text-align:center;color:var(--c-reactor);font-weight:800;font-size:12px;letter-spacing:1px;cursor:pointer;font-family:'Orbitron',sans-serif}
+.btn:hover{border-color:var(--c-reactor);background:rgba(255,23,68,.08)}
+.log{font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap;max-height:200px;overflow:auto;color:#a8edff;background:rgba(0,0,0,.3);padding:10px;border:1px solid rgba(255,23,68,.1)}
+/* FLOATING CHAT BOT */
+.fab-chat{position:fixed;left:50%;transform:translateX(-50%);bottom:158px;z-index:40;width:min(460px,96vw);
+  background:var(--c-panel);border:1px solid var(--c-line);box-shadow:0 0 30px rgba(255,23,68,.15);
+  clip-path:polygon(0 8px,8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px));
+  display:flex;flex-direction:column;transition:height .35s cubic-bezier(.2,.8,.2,1),opacity .3s,transform .3s;overflow:hidden}
+.fab-chat.min{height:38px}
+.fab-chat.full{height:56vh}
+.fab-head{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--c-line);background:rgba(255,23,68,.04)}
+.fab-chat.min .fab-head{border-bottom:0}
+.fab-head img{width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 0 5px var(--c-reactor))}
+.fab-head .ft{font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;color:var(--c-text);flex:1}
+.fab-head .fdot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 6px var(--green)}
+.fab-head .fmin{font-size:8px;color:var(--muted);font-family:'Orbitron',sans-serif}
+.fab-head .fexp{font-size:8px;color:var(--c-reactor);font-family:'Orbitron',sans-serif;padding:3px 7px;border:1px solid var(--c-line);cursor:pointer;margin-left:4px}
+.fab-head .fexp:hover{border-color:var(--c-reactor);background:rgba(255,23,68,.1)}
+/* POWER FLOW */
+.power-flow{width:100%;height:130px}
+.pf-arrow{stroke-dashoffset:0;animation:pfFlow 1.2s linear infinite}
+@keyframes pfFlow{to{stroke-dashoffset:-24}}
+#pfBattFill{transform-origin:center bottom;transition:height .5s}
+#pfCore{animation:pfPulse 1.5s ease-in-out infinite}
+@keyframes pfPulse{0%,100%{r:28}50%{r:32}}
+/* FILE TRANSFER */
+.drop-zone{position:relative;border:2px dashed var(--c-line);border-radius:8px;padding:24px 16px;text-align:center;cursor:pointer;transition:.2s;background:rgba(255,23,68,.02)}
+.drop-zone:hover,.drop-zone.active{border-color:var(--c-reactor);background:rgba(255,23,68,.08)}
+.drop-zone svg{width:40px;height:40px;margin-bottom:8px;opacity:.6}
+.dz-text{display:block;font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;color:var(--c-reactor);margin-bottom:4px}
+.dz-sub{font-size:9px;color:var(--muted);font-family:'Orbitron',sans-serif}
+.target-row{display:flex;gap:8px;margin-top:12px;justify-content:center}
+.tbtn{border:1px solid var(--c-line);padding:6px 12px;font-size:9px;color:var(--muted);background:rgba(14,3,6,.4);cursor:pointer;font-family:'Orbitron',sans-serif;letter-spacing:1px;transition:.2s}
+.tbtn.active,.tbtn:hover{border-color:var(--c-reactor);color:var(--c-reactor);background:rgba(255,23,68,.1)}
+.beam-layer{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;overflow:visible}
+.beam{position:absolute;left:50%;top:50%;width:4px;height:0;background:linear-gradient(180deg,var(--c-reactor),var(--gold),var(--cyan));border-radius:2px;transform-origin:top center;animation:beamOut .6s ease-out forwards}
+@keyframes beamOut{0%{height:0;opacity:1;transform:translateX(-50%) rotate(var(--angle,0)) scaleY(0)}50%{height:200px;opacity:1}100%{height:200px;opacity:0;transform:translateX(-50%) rotate(var(--angle,0)) translateY(-100px)}}
+.fab-body{display:none;flex:1;overflow:auto;padding:10px}
+.fab-chat.full .fab-body{display:block}
+.fab-msg{font-size:12px;line-height:1.5;margin-bottom:8px}
+.fab-msg.me{color:var(--c-text)}
+.fab-msg.bot{color:var(--green)}
+.fab-input{display:none;gap:6px;padding:8px;border-top:1px solid var(--c-line);background:rgba(0,0,0,.2)}
+.fab-chat.full .fab-input{display:flex}
+.fab-input input{flex:1;background:rgba(255,23,68,.03);border:1px solid var(--c-line);color:var(--c-text);padding:9px;font-size:12px;outline:none}
+.fab-input .fsend{border:1px solid var(--c-line);padding:9px 12px;color:var(--c-reactor);cursor:pointer;font-family:'Orbitron',sans-serif;font-size:10px}
+/* COMMAND PALETTE */
+.cmdk{position:fixed;inset:0;z-index:60;background:rgba(4,1,2,.78);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding-top:14vh}
+.cmdk.open{display:flex}
+.cmdk-box{width:min(520px,94vw);background:var(--c-panel);border:1px solid var(--c-line);box-shadow:0 0 40px rgba(255,23,68,.2);clip-path:polygon(0 10px,10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px))}
+.cmdk-in{width:100%;background:transparent;border:0;border-bottom:1px solid var(--c-line);color:var(--c-text);padding:16px;font-size:16px;outline:none;font-family:'Rajdhani'}
+.cmdk-list{max-height:46vh;overflow:auto}
+.cmdk-item{display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;font-size:13px;color:var(--c-text);border-bottom:1px solid rgba(255,23,68,.06)}
+.cmdk-item:hover,.cmdk-item.sel{background:rgba(255,23,68,.1);color:var(--c-reactor)}
+.cmdk-item .ci{font-family:'Orbitron',sans-serif;font-size:9px;color:var(--muted);margin-left:auto}
+/* MESH TOPOLOGY */
+.topo{width:100%;height:160px;display:block}
+.topo .link{stroke:var(--c-reactor);stroke-width:1.5;opacity:.5;stroke-dasharray:4 4;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-16}}
+.topo .node-c{fill:var(--c-reactor)}
+.topo .node-t{fill:var(--c-text);font-family:'Orbitron',sans-serif;font-size:7px}
+/* VOICE WAVE */
+.wave-bars{display:flex;gap:2px;align-items:flex-end;height:22px;justify-content:center}
+.wave-bars i{width:3px;background:var(--c-reactor);border-radius:2px;animation:wb 0.6s ease-in-out infinite;box-shadow:0 0 4px var(--c-reactor)}
+@keyframes wb{0%,100%{height:20%}50%{height:100%}}
+/* SCENE MODES */
+.scene-bar{position:fixed;top:50%;right:8px;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:6px}
+.scene-btn{width:38px;height:38px;display:grid;place-items:center;font-size:14px;cursor:pointer;border:1px solid var(--c-line);background:rgba(14,3,6,.5);color:var(--muted);transition:.2s}
+.scene-btn:hover,.scene-btn.active{color:var(--c-reactor);border-color:var(--c-reactor);background:rgba(255,23,68,.12)}
+/* scene themes */
+body.scene-stealth{--c-reactor:#5a6b7a;--c-line:rgba(90,107,122,.25);--c-chip:#5a6b7a}
+body.scene-focus{--c-reactor:#74f5ff;--c-line:rgba(116,245,255,.25);--c-chip:#74f5ff}
+body.scene-combat{--c-reactor:#ff1744;--c-line:rgba(255,23,68,.2);--c-chip:#ff1744}
+/* MESH node */
+.node{border:1px solid var(--c-line);padding:10px;margin-bottom:8px;background:rgba(255,23,68,.02)}
+.nrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.nname{font-size:13px;font-weight:700;color:var(--c-text)}
+.nstat{font-size:9px;letter-spacing:1px;font-family:'Orbitron',sans-serif;padding:2px 6px}
+.nstat.ok{color:var(--green);border:1px solid var(--green)}
+.nbar{height:4px;background:rgba(255,255,255,.07);margin-bottom:5px;overflow:hidden}
+.nbar i{display:block;height:100%;background:linear-gradient(90deg,var(--c-chip),var(--c-reactor));transition:width .6s}
+.nmeta{display:flex;gap:10px;font-size:9px;color:var(--muted);font-family:'Orbitron',sans-serif;letter-spacing:1px}
+/* TOGGLE */
+.toggle-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:8px 0;border-bottom:1px solid rgba(255,23,68,.08)}
+.toggle-row:last-child{border-bottom:0}
+.tg{font-size:10px;font-family:'Orbitron',sans-serif;padding:4px 10px;border:1px solid var(--c-line);color:var(--muted);cursor:pointer}
+.tg.on{color:var(--green);border-color:var(--green)}
+/* WATCH grid */
+.watch-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wg{text-align:center;border:1px solid var(--c-line);padding:12px;background:rgba(255,23,68,.02)}
+.wring{position:relative;width:80px;height:80px;margin:0 auto 6px}
+.wring svg{width:80px;height:80px}
+/* LIVE MESH NODES */
+.mnode{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--c-line);margin-bottom:6px;background:rgba(0,229,255,.03);font-family:'Rajdhani';font-weight:600}
+.mnode .mk{color:var(--c-text)}
+.mnode .mv{color:var(--green)}
+.wring span{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;font-weight:700;font-family:'Orbitron',sans-serif;color:var(--c-text)}
+.wbig{font-size:26px;font-weight:700;font-family:'Orbitron',sans-serif;color:var(--c-reactor)}
+.wl{font-size:9px;letter-spacing:2px;color:var(--muted);font-family:'Orbitron',sans-serif;margin-top:4px}
+/* GRAPHS */
+.graph-card{border:1px solid var(--c-line);padding:12px;margin-bottom:12px;background:rgba(255,23,68,.02)}
+.graph-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.graph-title{font-size:10px;letter-spacing:2px;color:var(--c-reactor);font-family:'Orbitron',sans-serif;font-weight:700}
+.graph-val{font-size:18px;font-weight:700;font-family:'Orbitron',sans-serif;color:var(--c-text)}
+.graph-sub{font-size:8px;color:var(--muted);font-family:'Orbitron',sans-serif}
+.graph-svg{width:100%;height:60px;display:block}
+.legend{display:flex;gap:12px;font-size:8px;font-family:'Orbitron',sans-serif;color:var(--muted);margin-top:4px}
+.legend i{display:inline-block;width:8px;height:8px;margin-right:3px;vertical-align:middle}
+.proc{display:flex;justify-content:space-between;font-size:11px;padding:5px 0;border-bottom:1px solid rgba(255,23,68,.06)}
+.proc:last-child{border-bottom:0}
+.proc .pn{color:var(--c-text)}
+.proc .pp{color:var(--muted);font-family:'Orbitron',sans-serif}
+input{font-family:'Rajdhani'}
+/* RF WAVEFORMS */
+.rf-waveforms{display:flex;gap:12px;justify-content:center;padding:16px 0}
+.rf-dev{width:48px;text-align:center}
+.rf-dev .name{font-size:7px;color:var(--muted);font-family:'Orbitron',sans-serif;letter-spacing:1px;margin-bottom:4px;text-transform:uppercase}
+.rf-bars{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100px}
+.rf-b{width:4px;border-radius:2px;background:linear-gradient(180deg,var(--cyan),var(--gold));box-shadow:0 0 4px var(--cyan);animation:rfPulse 1.5s ease-in-out infinite}
+/* DASHBOARD BUILDER */
+.dash-palette{border:1px dashed var(--c-line);border-radius:6px;padding:8px 12px;margin-bottom:10px;background:rgba(14,3,6,.5)}
+.dash-palette b{font-size:9px;color:var(--c-reactor);font-family:'Orbitron',sans-serif;letter-spacin:1px;display:block;margin-bottom:6px}
+.dq{drag-data:none;font-size:9px;color:var(--muted);font-family:'Orbitron',sans-serif;letter-spacing:1px;padding:5px 8px;border:1px solid var(--c-line);border-radius:3px;cursor:grab;transition:.2s;cursor:grab}
+.dq:hover{background:rgba(255,23,68,.1);color:var(--c-text);border-color:var(--c-reactor);cursor:grab}
+.dq:active{cursor:grabbing}
+.dash-grid-wrap{border:1px solid var(--c-line);border-radius:6px;background:rgba(14,3,6,.3);min-height:200px;margin-bottom:10px}
+.dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px;height:200px}
+.dash-widget{border:1px solid var(--c-line);border-radius:4px;padding:6px;font-size:8px;font-family:'Orbitron',sans-serif;color:var(--c-text);background:rgba(255,23,68,.03);position:relative;cursor:grab;display:flex;flex-direction:column}
+.dash-widget .dw-close{position:absolute;top:2px;right:3px;font-size:10px;opacity:.4;cursor:pointer}
+.dash-widget .dw-close:hover{opacity:1}
+.drop-hint{font-size:8px;color:var(--muted);font-family:'Orbitron',sans-serif;text-align:center;padding-top:40px;pointer-events:none}
+.dash-actions{display:flex;gap:8px}
+.dash-widget.bg-cyan{border-left:3px solid var(--cyan)}
+.dash-widget.bg-gold{border-left:3px solid var(--gold)}
+.dash-widget.bg-reactor{border-left:3px solid var(--c-reactor)}
+.dash-widget.bg-green{border-left:3px solid var(--green)}
+.statusbar{position:fixed;left:0;right:0;bottom:0;z-index:8;height:42px;background:rgba(5,1,2,.92);border-top:1px solid var(--c-line);display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:8px;letter-spacing:1px;font-family:'Orbitron',sans-serif}
+.statusbar .r{display:flex;gap:11px;align-items:center}
+.sbb{border:1px solid var(--c-line);padding:5px 9px;color:var(--c-reactor);font-weight:800;cursor:pointer}
+.sbb.primary{border-color:var(--c-reactor);background:rgba(255,23,68,.1)}
+/* TOAST/ALERT */
+#toastLayer{position:fixed;top:18px;right:18px;z-index:200;display:flex;flex-direction:column;gap:6px;width:260px;pointer-events:none}
+.toast{background:rgba(14,3,6,.86);border:1px solid var(--c-line);border-left:3px solid var(--c-reactor);border-radius:4px;padding:10px 12px;font-family:'Orbitron',sans-serif;font-size:10px;color:var(--c-text);box-shadow:0 4px 16px rgba(255,23,68,.15);animation:toastIn .25s ease-out,toastOut 3.5s ease-in .8s forwards;pointer-events:auto;cursor:pointer}
+.toast.warn{border-left-color:var(--gold)}
+.toast.err{border-left-color:#ff5252}
+.toast.info{border-left-color:var(--cyan)}
+.toast b{display:block;font-weight:700;font-size:11px;margin-bottom:2px}
+.toast .x{position:absolute;top:4px;right:6px;font-size:10px;opacity:.5;cursor:pointer}
+.toast .x:hover{opacity:1}
+@keyframes toastIn{from{transform:translateY(-15px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes toastOut{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-12px);opacity:0}}
+@keyframes rfPulse{0%,100%{opacity:.3;transform:scaleY(.9)}50%{opacity:1;transform:scaleY(1)}}
+</style>
+</head>
+<body>
+<div class="bg"><div class="vig"></div><div class="grid"></div><div class="web"></div></div>
+<div id="toastLayer"></div>
+<div class="orbit" id="orbit"></div>
+<div class="sweep"></div>
+<div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+<div class="dlabel tl">SYS::ONLINE</div><div class="dlabel tr">NODE::PHONE</div><div class="dlabel bl">LAT::28.6N</div><div class="dlabel br">UPLINK::SECURE</div>
+
+<div class="top">
+  <div><div class="eyebrow">JARVIS // UNIFIED CORE</div><div class="title">JARVIS</div><div class="subtitle">Spider-Man Web-HUD Reactor</div></div>
+  <div class="pill"><span class="dot"></span><span id="statusText">LINKING…</span></div>
+</div>
+
+<!-- REACTOR HUD -->
+<div class="hud">
+  <svg class="layer" viewBox="0 0 200 200">
+    <defs><linearGradient id="gCpu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff1744"/><stop offset="1" stop-color="#ffd54a"/></linearGradient>
+    <linearGradient id="gRam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd54a"/><stop offset="1" stop-color="#ff4569"/></linearGradient>
+    <linearGradient id="gGpu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#74f5ff"/><stop offset="1" stop-color="#ff1744"/></linearGradient></defs>
+    <circle cx="100" cy="100" r="97" fill="none" stroke="rgba(255,23,68,.08)" stroke-width="1"/>
+    <g class="spin"><circle cx="100" cy="100" r="87" fill="none" stroke="var(--c-ring1)" stroke-width="1.5" stroke-dasharray="2 10" opacity=".4"/></g>
+    <g class="spin-r"><circle cx="100" cy="100" r="73" fill="none" stroke="var(--c-ring2)" stroke-width="1" stroke-dasharray="28 12 4 12" opacity=".3"/></g>
+    <g class="spin-s"><circle cx="100" cy="100" r="59" fill="none" stroke="var(--c-ring3)" stroke-width="1" stroke-dasharray="2 18" opacity=".25"/></g>
+    <circle cx="100" cy="100" r="48" fill="none" stroke="rgba(255,23,68,.15)" stroke-width="1"/>
+  </svg>
+  <div class="bracket"></div>
+  <svg class="layer pie" viewBox="0 0 200 200">
+    <circle class="track" cx="100" cy="100" r="94"/><circle id="pieCpu" class="fill cpu" cx="100" cy="100" r="94"/>
+    <circle class="track" cx="100" cy="100" r="82"/><circle id="pieRam" class="fill ram" cx="100" cy="100" r="82"/>
+    <circle class="track" cx="100" cy="100" r="70"/><circle id="pieGpu" class="fill gpu" cx="100" cy="100" r="70"/>
+  </svg>
+  <div class="wave"></div><div class="wave"></div><div class="wave"></div>
+  <div class="core"><img src="spider_emblem.png" alt="spider"><small>ONLINE</small></div>
+  <div class="chip cpu"><div class="k">CPU</div><div class="v" id="cpu">11%</div></div>
+  <div class="chip gpu"><div class="k">GPU</div><div class="v" id="gpu">28%</div></div>
+  <div class="chip disk"><div class="k">DISK</div><div class="v" id="disk">56%</div></div>
+  <div class="chip net"><div class="k">NET</div><div class="v" id="net">120</div></div>
+  <div class="chip batt"><div class="k">BATT</div><div class="v" id="batt">82%</div></div>
+</div>
+
+<!-- MINI GRAPHS (compact, bottom) -->
+<div class="minigrid" id="minigrid"></div>
+
+<div class="ticker"><span>◆ JARVIS CORE v2.0 ONLINE ◆ DEVICE MESH ACTIVE ◆ SPIDER-WEB HUD ENGAGED ◆ TELEMETRY STREAM NOMINAL ◆ UPLINK SECURE ◆ AWAITING COMMAND ◆</span></div>
+
+<!-- NAV RAILS -->
+<div class="rail left">
+  <div class="nav-ico active" data-tab="home" data-name="HOME"><span class="tip">HOME</span><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+  <div class="nav-ico" data-tab="mesh" data-name="MESH"><span class="tip">MESH</span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="4" r="1"/><circle cx="12" cy="20" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="20" cy="12" r="1"/><circle cx="4" cy="4" r="1"/><circle cx="20" cy="20" r="1"/><circle cx="4" cy="20" r="1"/><circle cx="20" cy="4" r="1"/></svg></div>
+  <div class="nav-ico" data-tab="watch" data-name="WATCH"><span class="tip">WATCH</span><svg viewBox="0 0 24 24"><path d="M21 12V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v5"/><path d="M12 7v5l3 3"/></svg></div>
+  <div class="nav-ico" data-tab="phone" data-name="PHONE"><span class="tip">PHONE</span><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18"/></svg></div>
+  <div class="nav-ico" data-tab="pair" data-name="PAIR"><span class="tip">PAIR DEVICE</span><svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 1 5 5v3a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5z"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/></svg></div>
+</div>
+<div class="rail right">
+  <div class="nav-ico" data-tab="chat" data-name="CHAT"><span class="tip">CHAT</span><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+  <div class="nav-ico" data-tab="set" data-name="SET"><span class="tip">SET</span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+  <div class="nav-ico" data-tab="sys" data-name="WIN"><span class="tip">WINDOWS</span><svg viewBox="0 0 24 24"><path d="M3 5h8v7H3zM13 5h8v7h-8zM3 13h8v6H3zM13 13h8v6h-8z"/></svg></div>
+</div>
+
+<!-- OVERLAY (unused now, kept for safety) -->
+<div class="overlay hidden" id="overlay"></div>
+
+<!-- SCREENS -->
+<div class="screen" id="screen-home">
+  <div class="screen-head"><img class="spider" src="spider_emblem.png" alt=""><span class="st">HOME // CORE LINK</span><span class="sb">JARVIS v2.0</span></div>
+  <div class="screen-body">
+    <div class="card"><div class="sec">⚡ QUICK ACTIONS</div><div class="qa"><div class="btn">PING PHONE</div><div class="btn">SYSTEM STATUS</div><div class="btn">LOCK DESKTOP</div><div class="btn">DESKTOP SHOT</div></div></div>
+    <div class="card"><div class="sec">🎙 JARVIS VOICE</div><div class="wave-bars" id="voiceWave"></div></div>
+    <div class="card"><div class="sec">⚡ POWER FLOW</div>
+      <svg class="power-flow" viewBox="0 0 400 120">
+        <!-- Battery -->
+        <rect x="20" y="30" width="40" height="60" rx="3" fill="none" stroke="var(--c-line)" stroke-width="1.5"/>
+        <rect x="30" y="20" width="20" height="12" rx="2" fill="var(--c-reactor)"/>
+        <rect x="24" y="34" width="32" height="52" rx="2" fill="var(--green)" id="pfBattFill"/>
+        <text x="40" y="100" text-anchor="middle" font-family="Orbitron" font-size="9" fill="var(--muted)">BATTERY</text>
+        <text x="40" y="112" text-anchor="middle" font-family="Orbitron" font-size="10" fill="var(--c-text)" id="pfBattPct">82%</text>
+        <!-- Flow to Core -->
+        <path class="pf-arrow" d="M60 60 L130 60" fill="none" stroke="var(--c-reactor)" stroke-width="2" stroke-dasharray="8 4" marker-end="url(#pfArrow)"/>
+        <!-- Core Reactor -->
+        <circle cx="150" cy="60" r="28" fill="rgba(255,23,68,.1)" stroke="var(--c-reactor)" stroke-width="1.5" id="pfCore"/>
+        <circle cx="150" cy="60" r="18" fill="var(--c-reactor)" opacity="0.3"/>
+        <text x="150" y="100" text-anchor="middle" font-family="Orbitron" font-size="9" fill="var(--muted)">CORE</text>
+        <text x="150" y="112" text-anchor="middle" font-family="Orbitron" font-size="10" fill="var(--c-text)" id="pfCoreLoad">11%</text>
+        <!-- Flow to Devices -->
+        <path class="pf-arrow" d="M178 60 L220 20" fill="none" stroke="var(--cyan)" stroke-width="2" stroke-dasharray="8 4" marker-end="url(#pfArrow)"/>
+        <path class="pf-arrow" d="M178 60 L220 60" fill="none" stroke="var(--gold)" stroke-width="2" stroke-dasharray="8 4" marker-end="url(#pfArrow)"/>
+        <path class="pf-arrow" d="M178 60 L220 100" fill="none" stroke="var(--green)" stroke-width="2" stroke-dasharray="8 4" marker-end="url(#pfArrow)"/>
+        <!-- Phone -->
+        <rect x="230" y="5" width="36" height="50" rx="3" fill="none" stroke="var(--c-line)" stroke-width="1.5"/>
+        <rect x="240" y="0" width="16" height="6" rx="1" fill="var(--c-reactor)"/>
+        <text x="248" y="70" text-anchor="middle" font-family="Orbitron" font-size="8" fill="var(--muted)">PHONE</text>
+        <text x="248" y="80" text-anchor="middle" font-family="Orbitron" font-size="9" fill="var(--c-text)" id="pfPhoneBatt">84%</text>
+        <!-- Watch -->
+        <circle cx="248" cy="60" r="18" fill="none" stroke="var(--c-line)" stroke-width="1.5"/>
+        <text x="248" y="100" text-anchor="middle" font-family="Orbitron" font-size="8" fill="var(--muted)">WATCH</text>
+        <text x="248" y="110" text-anchor="middle" font-family="Orbitron" font-size="9" fill="var(--c-text)" id="pfWatchBatt">82%</text>
+        <!-- Desktop -->
+        <rect x="230" y="90" width="36" height="22" rx="2" fill="none" stroke="var(--c-line)" stroke-width="1.5"/>
+        <rect x="240" y="84" width="16" height="6" rx="1" fill="var(--c-reactor)"/>
+        <text x="248" y="130" text-anchor="middle" font-family="Orbitron" font-size="8" fill="var(--muted)">DESKTOP</text>
+        <defs><marker id="pfArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="currentColor"/></marker></defs>
+      </svg>
+    </div>
+    <div class="graph-card">
+      <div class="graph-head"><span class="graph-title">SYSTEM LOAD · LIVE</span><span><span class="graph-val" id="homeCpu">11%</span> <span class="graph-sub">CPU</span></span></div>
+      <svg class="graph-svg" viewBox="0 0 300 60" preserveAspectRatio="none"><polyline id="gHomeCpu" fill="none" stroke="#ff1744" stroke-width="1.5" points=""/><polyline id="gHomeRam" fill="none" stroke="#ffd54a" stroke-width="1.5" points=""/><polyline id="gHomeGpu" fill="none" stroke="#74f5ff" stroke-width="1.5" points=""/></svg>
+      <div class="legend"><span><i style="background:#ff1744"></i>CPU</span><span><i style="background:#ffd54a"></i>MEM</span><span><i style="background:#74f5ff"></i>GPU</span></div>
+    </div>
+    <div class="graph-card">
+      <div class="graph-head"><span class="graph-title">NETWORK THROUGHPUT</span><span><span class="graph-val" id="homeNet">12.4</span><span class="graph-sub">MB/s ↓</span></span></div>
+      <svg class="graph-svg" viewBox="0 0 300 60" preserveAspectRatio="none"><polyline id="gHomeNet" fill="none" stroke="#69ffc0" stroke-width="1.5" points=""/></svg>
+    </div>
+    <div class="card"><div class="sec">📜 LIVE EVENTS</div><div id="eventLog" class="log">[14:02] Core online
+[14:03] iPhone paired
+[14:05] Watch linked — batt 82%</div></div>
+  </div>
+</div>
+
+<div class="screen" id="screen-mesh">
+  <div class="screen-head"><img class="spider" src="spider_emblem.png" alt=""><span class="st">DEVICE MESH</span><div class="back" data-home>← HOME</div></div>
+  <div class="screen-body">
+    <div class="card"><div class="sec">MESH STATUS</div>
+      <div class="metric"><span>NODES ONLINE</span><b id="meshCount">1</b></div>
+      <div class="metric"><span>UPLINK</span><b style="color:var(--green)">SECURE</b></div>
+      <div class="metric"><span>MESH HEALTH</span><b id="meshHealth">98%</b></div>
+    </div>
+    <div class="card"><div class="sec">MESH TOPOLOGY</div>
+      <svg class="topo" viewBox="0 0 300 160">
+        <line class="link" x1="150" y1="80" x2="60" y2="40"/>
+        <line class="link" x1="150" y1="80" x2="240" y2="40"/>
+        <line class="link" x1="150" y1="80" x2="150" y2="130"/>
+        <circle class="node-c" cx="150" cy="80" r="9"/><text class="node-t" x="150" y="100" text-anchor="middle">CORE</text>
+        <circle class="node-c" cx="60" cy="40" r="7"/><text class="node-t" x="60" y="22" text-anchor="middle">WATCH</text>
+        <circle class="node-c" cx="240" cy="40" r="7"/><text class="node-t" x="240" y="22" text-anchor="middle">PHONE</text>
+        <circle class="node-c" cx="150" cy="130" r="7"/><text class="node-t" x="150" y="148" text-anchor="middle">DESKTOP</text>
+      </svg>
+    </div>
+    <div class="card"><div class="sec">CONNECTED NODES</div>
+      <div class="rf-waveforms" id="rfWaveforms"></div>
+      <div id="meshList">
+        <div class="node"><div class="nrow"><span class="nname">📱 iPhone (Hub)</span><span class="nstat ok">ONLINE</span></div>
+          <div class="nbar"><i style="width:92%"></i></div><div class="nmeta"><span>SIGNAL 92%</span><span>BATT 84%</span><span>5G</span></div></div>
+        <div class="node"><div class="nrow"><span class="nname">⌚ Apple Watch</span><span class="nstat ok">ONLINE</span></div>
+          <div class="nbar"><i style="width:71%"></i></div><div class="nmeta"><span>SIGNAL 71%</span><span>BATT 82%</span><span>BT</span></div></div>
+        <div class="node"><div class="nrow"><span class="nname">🖥 Desktop Core</span><span class="nstat ok">ONLINE</span></div>
+          <div class="nbar"><i style="width:100%"></i></div><div class="nmeta"><span>LAN</span><span>GPU 28%</span><span>RTX4080</span></div></div>
+      </div>
+    </div>
+    <div class="card"><div class="sec">PHONE CAPABILITIES</div>
+          <div class="toggle-row"><span>NOTIFICATIONS</span><span class="tg on" data-tg>ON</span></div>
+          <div class="toggle-row"><span>MICROPHONE</span><span class="tg on" data-tg>ON</span></div>
+          <div class="toggle-row"><span>CAMERA</span><span class="tg" data-tg>OFF</span></div>
+          <div class="toggle-row"><span>MOTION</span><span class="tg" data-tg>OFF</span></div>
+        </div>
+        <div class="card"><div class="sec">📤 FILE TRANSFER</div>
+          <div class="drop-zone" id="dropZone">
+            <svg viewBox="0 0 64 64"><path d="M32 8 L32 40 M16 32 L32 48 L48 32" fill="none" stroke="var(--c-reactor)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="dz-text">Drag & drop file here</span>
+            <span class="dz-sub">Beam to target device →</span>
+          </div>
+          <div class="target-row">
+            <button class="tbtn active" data-target="phone">📱 Phone</button>
+            <button class="tbtn" data-target="watch">⌚ Watch</button>
+            <button class="tbtn" data-target="desktop">🖥 Desktop</button>
+          </div>
+          <div class="beam-layer" id="beamLayer"></div>
+        </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-watch">
+  <div class="screen-head"><img class="spider" src="spider_emblem.png" alt=""><span class="st">WATCH LINK</span><div class="back" data-home>← HOME</div></div>
+  <div class="screen-body">
+    <div class="card"><div class="sec">APPLE WATCH · LIVE (REAL)</div>
+      <div class="watch-grid">
+        <div class="wg"><div class="wring" id="watchBattRing"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="6"/><circle id="watchBatt" cx="40" cy="40" r="34" fill="none" stroke="var(--c-reactor)" stroke-width="6" stroke-linecap="round" transform="rotate(-90 40 40)"/></svg><span id="watchBattPct">—</span></div><div class="wl">BATTERY</div></div>
+        <div class="wg"><div class="wbig" id="watchHR">—</div><div class="wl">♥ BPM</div></div>
+        <div class="wg"><div class="wbig" id="watchSteps">—</div><div class="wl">STEPS</div></div>
+        <div class="wg"><div class="wbig" id="watchDist">—</div><div class="wl">KM</div></div>
+      </div>
+      <div style="font-size:8px;color:var(--muted);margin-top:6px">Battery % Apple apps ko nahi deta → "—". HR real hai jab iPhone app (HealthKit) paired ho.</div>
+    </div>
+    <div class="graph-card">
+      <div class="graph-head"><span class="graph-title">BATTERY DEPLETION</span><span><span class="graph-val" id="watchBatt2">82%</span></span></div>
+      <svg class="graph-svg" viewBox="0 0 300 60" preserveAspectRatio="none"><polyline id="gWatchBatt" fill="none" stroke="#ff1744" stroke-width="1.5" points=""/></svg>
+    </div>
+    <div class="graph-card">
+      <div class="graph-head"><span class="graph-title">HEART RATE · 24H</span><span><span class="graph-val" id="watchHR2">72</span><span class="graph-sub">BPM</span></span></div>
+      <svg class="graph-svg" viewBox="0 0 300 60" preserveAspectRatio="none"><polyline id="gWatchHR" fill="none" stroke="#69ffc0" stroke-width="1.5" points=""/></svg>
+    </div>
+    <div class="card"><div class="sec">NOW PLAYING</div>
+      <div class="metric"><span>TRACK</span><b>JARVIS Theme — Eddsworld</b></div>
+      <div class="metric"><span>SOURCE</span><b>iPhone Music</b></div>
+      <div class="qa" style="margin-top:8px"><div class="btn">⏮</div><div class="btn">⏯</div><div class="btn">⏭</div></div>
+    </div>
+    <div class="card"><div class="sec">CONNECT</div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.6">On watch, open JARVIS URL with <b>?watch=1</b>, tap CONNECT. Reports battery + health realtime.</div>
+      <div class="btn" style="margin-top:10px">GENERATE WATCH LINK</div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-phone">
+  <div class="screen-head"><img class="spider" src="spider_emblem.png" alt=""><span class="st">PHONE · LINK STATUS</span><div class="back" data-home>← HOME</div></div>
+  <div class="screen-body">
+    <div class="card"><div class="sec">PHONE STATUS (REAL)</div>
+      <div class="metric"><span>MODEL</span><b id="phoneModel">— (pair karo)</b></div>
+      <div class="metric"><span>LINK</span><b id="phoneLink" style="color:var(--muted)">NOT PAIRED</b></div>
+      <div class="metric"><span>CHARGE</span><b id="phoneBatt">—</b></div>
+      <div class="metric"><span>STORAGE</span><b id="phoneStore">—</b></div>
+      <div style="margin-top:8px"><button class="chip" id="phonePairBtn" style="cursor:pointer">📱 PAIR IPHONE ABHI</button></div>
+    </div>
+    <div class="card"><div class="sec">⌚ LINKED WATCH (MIRRORED)</div>
+      <div class="metric"><span>WATCH</span><b id="phoneWatchName">—</b></div>
+      <div class="metric"><span>WATCH BATT</span><b id="phoneWatchBatt" style="color:var(--c-reactor)">—</b></div>
+    </div>
+    <div class="graph-card">
+      <div class="graph-head"><span class="graph-title">BATTERY LEVEL</span><span><span class="graph-val" id="phoneBatt2">—</span></span></div>
+      <svg class="graph-svg" viewBox="0 0 300 60" preserveAspectRatio="none"><polyline id="gPhoneBatt" fill="none" stroke="#ff1744" stroke-width="1.5" points=""/></svg>
+    </div>
+    <div class="graph-card">
+      <div class="graph-head"><span class="graph-title">RAM / STORAGE USE</span><span><span class="graph-val" id="phoneRam">—</span></span></div>
+      <svg class="graph-svg" viewBox="0 0 300 60" preserveAspectRatio="none"><polyline id="gPhoneRam" fill="none" stroke="#ffd54a" stroke-width="1.5" points=""/><polyline id="gPhoneStore" fill="none" stroke="#74f5ff" stroke-width="1.5" points=""/></svg>
+      <div class="legend"><span><i style="background:#ffd54a"></i>RAM</span><span><i style="background:#74f5ff"></i>STORAGE</span></div>
+    </div>
+    <div class="graph-card">
+      <div class="graph-head"><span class="graph-title">CPU / THERMAL</span><span><span class="graph-val" id="phoneCpu">—</span></span></div>
+      <svg class="graph-svg" viewBox="0 0 300 60" preserveAspectRatio="none"><polyline id="gPhoneCpu" fill="none" stroke="#69ffc0" stroke-width="1.5" points=""/></svg>
+    </div>
+    <div class="card"><div class="sec">NOTIFICATIONS (REAL)</div>
+      <div id="phoneNotif" class="log">PAIR DEVICE tab se phone jodo.\nReal notifications yahan aayengi jab device online hoga.</div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-pair">
+  <div class="screen-head"><img class="spider" src="spider_emblem.png" alt=""><span class="st">PAIR DEVICE</span><div class="back" data-home>← HOME</div></div>
+  <div class="screen-body">
+    <div class="card" style="padding:12px">
+      <div class="ch" style="font-size:9px">REAL DEVICE PAIRING</div>
+      <p style="font-size:8px;color:var(--muted);line-height:1.5;margin:6px 0">Apne phone/watch ko JARVIS mesh se jodo. Pair hone ke baad device <b>ONLINE</b> dikhayega (real heartbeat).<br><br>
+      <span style="color:var(--c-reactor)">⚠ HONEST NOTE:</span> Web app iOS battery/HealthKit <b>nahi</b> padh sakta (Apple sandbox). Battery %% tabhi aayega jab native app banega. Abhi sirf <b>online presence + remote control</b> real hai.</p>
+      <div style="display:flex;gap:6px;margin:8px 0;flex-wrap:wrap">
+        <button class="chip" id="pairPhone" style="cursor:pointer">📱 PAIR IPHONE</button>
+      </div>
+      <div id="pairStatus" style="font-size:8px;font-family:Orbitron;color:var(--green);min-height:14px;margin-top:4px"></div>
+      <div style="margin-top:10px;font-size:8px;color:var(--muted);line-height:1.6">
+        <b>Kya real milega:</b><br>
+        ✅ Device ONLINE/OFFLINE status (real heartbeat)<br>
+        ✅ Desktop → Phone command (lock/notify/screenshot)<br>
+        ✅ Mesh list mein live node<br>
+        ❌ Battery %% / HR (iOS block — native app chahiye)<br>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-chat">
+  <div class="screen-head"><img class="spider" src="spider_emblem.png" alt=""><span class="st">JARVIS CHAT</span><div class="back" data-home>← HOME</div></div>
+  <div class="screen-body" style="display:flex;flex-direction:column">
+    <div class="card" style="background:rgba(0,0,0,.25);flex:1;overflow:auto"><div id="chatlog" style="font-size:13px;line-height:1.7">JARVIS online. How can I help, Peter?</div></div>
+    <div class="qa" style="margin-top:10px"><input id="chatInput" placeholder="Ask JARVIS…" style="grid-column:1/-1;background:rgba(255,23,68,.03);border:1px solid var(--c-line);color:var(--c-text);padding:12px;font-size:13px;outline:none"><div class="btn" id="chatSend">SEND</div><div class="btn" id="chatVoice">🎤 VOICE</div></div>
+  </div>
+</div>
+
+<div class="screen" id="screen-bot">
+  <div class="screen-head"><img class="spider" src="spider_emblem.png" alt=""><span class="st">JARVIS CHAT BOT</span><div class="back" data-home>← HOME</div></div>
+  <div class="screen-body" style="display:flex;flex-direction:column">
+    <div class="card" style="background:rgba(0,0,0,.25);flex:1;overflow:auto"><div id="botlog" style="font-size:13px;line-height:1.7">JARVIS online. Full chat mode. How can I help, Peter?</div></div>
+    <div class="qa" style="margin-top:10px"><input id="botInput" placeholder="Message JARVIS…" style="grid-column:1/-1;background:rgba(255,23,68,.03);border:1px solid var(--c-line);color:var(--c-text);padding:12px;font-size:13px;outline:none"><div class="btn" id="botSend">SEND</div><div class="btn" id="botVoice">🎤 VOICE</div></div>
+  </div>
+</div>
+
+<div class="screen" id="screen-set">
+  <div class="screen-head"><img class="spider" src="spider_emblem.png" alt=""><span class="st">UNIVERSAL CONFIG</span><div class="back" data-home>← HOME</div></div>
+  <div class="screen-body">
+    <div class="card"><div class="sec">🎨 THEME CONTROL — TAP COLOR TO CHANGE</div><div id="themeControls" style="display:grid;grid-template-columns:1fr 1fr;gap:7px"></div>
+      <div class="qa" style="margin-top:10px"><div class="btn" id="resetTheme">RESET</div><div class="btn" id="saveTheme">SAVE</div></div></div>
+    <div class="card"><div class="sec">PRESETS</div><div class="qa"><div class="btn" data-preset="spidey">SPIDEY</div><div class="btn" data-preset="crimson">CRIMSON</div><div class="btn" data-preset="gold">GOLD</div><div class="btn" data-preset="venom">VENOM</div></div></div>
+    <div class="card"><div class="sec">📊 DASHBOARD BUILDER</div>
+      <div class="dash-palette"><b>WIDGETS</b>
+        <div class="dq" draggable="true" data-w="cpu">CPU Meter</div>
+        <div class="dq" draggable="true" data-w="gpu">GPU Meter</div>
+        <div class="dq" draggable="true" data-w="net">Network Bars</div>
+        <div class="dq" draggable="true" data-w="batt">Battery</div>
+        <div class="dq" draggable="true" data-w="clock">Clock</div>
+        <div class="dq" draggable="true" data-w="events">Event Log</div>
+      </div>
+      <div class="dash-grid-wrap">
+        <div class="dash-grid" id="dashGrid">
+          <div class="drop-hint">Drop widgets here to build your dashboard</div>
+        </div>
+      </div>
+      <div class="dash-actions"><div class="btn" id="clearDash">CLEAR</div><div class="btn" id="saveDash">SAVE LAYOUT</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-sys">
+  <div class="screen-head"><svg class="spider" viewBox="0 0 24 24" style="width:30px;height:30px;filter:drop-shadow(0 0 6px var(--c-reactor))"><path d="M3 5h8v7H3zM13 5h8v7h-8zM3 13h8v6H3zM13 13h8v6h-8z" fill="var(--c-reactor)"/></svg><span class="st">WINDOWS CORE</span><div class="back" data-home>← HOME</div></div>
+  <div class="screen-body">
+    <div class="card"><div class="sec">CORE STATUS</div>
+      <div class="metric"><span>STATUS</span><b style="color:var(--green)">ONLINE</b></div>
+      <div class="metric"><span>HOST</span><b>jarvis-core</b></div>
+      <div class="metric"><span>VERSION</span><b>2.0</b></div>
+      <div class="metric"><span>UPTIME</span><b id="sysUptime">3d 14h</b></div>
+    </div>
+    <div class="graph-card">
+      <div class="graph-head"><span class="graph-title">CPU / MEM / GPU</span><span><span class="graph-val" id="sysCpu">11%</span></span></div>
+      <svg class="graph-svg" viewBox="0 0 300 60" preserveAspectRatio="none"><polyline id="gSysCpu" fill="none" stroke="#ff1744" stroke-width="1.5" points=""/><polyline id="gSysRam" fill="none" stroke="#ffd54a" stroke-width="1.5" points=""/><polyline id="gSysGpu" fill="none" stroke="#74f5ff" stroke-width="1.5" points=""/></svg>
+      <div class="legend"><span><i style="background:#ff1744"></i>CPU <b id="sysCpuT">11%</b></span><span><i style="background:#ffd54a"></i>MEM <b id="sysRamT">42%</b></span><span><i style="background:#74f5ff"></i>GPU <b id="sysGpuT">28%</b></span></div>
+    </div>
+    <div class="graph-card">
+      <div class="graph-head"><span class="graph-title">NETWORK I/O</span><span><span class="graph-val" id="sysNet">12.4</span><span class="graph-sub">MB/s</span></span></div>
+      <svg class="graph-svg" viewBox="0 0 300 60" preserveAspectRatio="none"><polyline id="gSysNet" fill="none" stroke="#69ffc0" stroke-width="1.5" points=""/></svg>
+      <div class="legend"><span>↓ <b id="sysDown">12.4</b> MB/s</span><span>↑ <b id="sysUp">3.1</b> MB/s</span><span>LAT <b id="sysPing">14</b> ms</span></div>
+    </div>
+    <div class="card"><div class="sec">TOP PROCESSES</div>
+      <div class="proc"><span class="pn">jarvis-core.exe</span><span class="pp" id="p1">14%</span></div>
+      <div class="proc"><span class="pn">python3 render</span><span class="pp" id="p2">22%</span></div>
+      <div class="proc"><span class="pn">chrome</span><span class="pp" id="p3">8%</span></div>
+      <div class="proc"><span class="pn">ollama serve</span><span class="pp" id="p4">31%</span></div>
+      <div class="proc"><span class="pn">cloudflared</span><span class="pp" id="p5">3%</span></div>
+    </div>
+    <div class="card"><div class="sec">SESSION</div><div style="font-size:11px;color:var(--muted);word-break:break-all" id="sessInfo">—</div></div>
+  </div>
+</div>
+
+<div class="statusbar"><div><span class="dot"></span> <span id="sbStatus">CORE ONLINE</span></div>
+  <div class="r"><span>🔋 <span id="sbBatt">82%</span></span><span id="sbClock">--:--</span><span class="sbb primary">CONNECT</span><span class="sbb">SHARE</span></div>
+</div>
+
+<!-- FLOATING CHAT BOT -->
+<div class="fab-chat min" id="fabChat">
+  <div class="fab-head" id="fabHead"><img src="spider_emblem.png" alt=""><span class="ft">JARVIS BOT</span><span class="fdot"></span><span class="fmin" id="fabState">TAP TO OPEN</span><span class="fexp" id="fabExpand">⤢ EXPAND</span></div>
+  <div class="fab-body" id="fabBody"><div class="fab-msg bot">JARVIS online. How can I help, Peter?</div></div>
+  <div class="fab-input"><input id="fabInput" placeholder="Message JARVIS…"><span class="fsend" id="fabSend">SEND</span></div>
+</div>
+
+<!-- SCENE MODES -->
+<div class="scene-bar">
+  <div class="scene-btn" data-scene="combat" title="Combat">⚔</div>
+  <div class="scene-btn" data-scene="stealth" title="Stealth">👁</div>
+  <div class="scene-btn" data-scene="focus" title="Focus">🎯</div>
+  <div class="scene-btn active" data-scene="none" title="Default">🕷</div>
+</div>
+
+<!-- COMMAND PALETTE -->
+<div class="cmdk" id="cmdk">
+  <div class="cmdk-box">
+    <input class="cmdk-in" id="cmdkIn" placeholder="Type a command…  (ESC to close)">
+    <div class="cmdk-list" id="cmdkList"></div>
+  </div>
+</div>
+
+<script>
+/* Spin mechanic state */
+const hud=document.querySelector('.hud');
+let spinState=1; // 0=collapsed, 1=half, 2=full
+function setSpinState(s){spinState=Math.max(0,Math.min(2,s));hud.className='hud '+(spinState===0?'collapsed':spinState===1?'half':'full');
+  // chat bot hides with reactor on collapse
+  const fab=document.getElementById('fabChat');if(fab)fab.style.opacity=(spinState===0?'0':'1');if(fab&&spinState===0)fab.style.pointerEvents='none';else if(fab)fab.style.pointerEvents='auto';
+}
+setSpinState(1);
+
+// Wheel: scroll UP = expose, DOWN = collapse
+window.addEventListener('wheel',e=>{e.preventDefault();e.deltaY<0?setSpinState(spinState+1):setSpinState(spinState-1);},{passive:false});
+
+// Tap core = toggle collapsed/full
+document.querySelector('.core').addEventListener('click',()=>{setSpinState(spinState===0?2:0);});
+
+// Prevent scroll interference
+document.body.style.overscrollBehavior='none';
+
+(function(){try{const s=localStorage.getItem('jarvis_theme');if(s){const t=JSON.parse(s);for(const k in t)document.documentElement.style.setProperty(k,t[k]);}}catch(e){}})();
+(function(){const o=document.getElementById('orbit');for(let i=0;i<14;i++){const d=document.createElement('i');const r=80+Math.random()*120;d.style.setProperty('--r',r+'px');d.style.animationDuration=(6+Math.random()*10)+'s';d.style.animationDelay=(-Math.random()*10)+'s';o.appendChild(d)}})();
+let lastTap={el:null,t:0};
+document.querySelectorAll('.nav-ico').forEach(el=>{el.addEventListener('click',()=>{document.querySelectorAll('.nav-ico').forEach(n=>{if(n!==el)n.classList.remove('expand','show-tip')});el.classList.add('expand','show-tip');openScreen(el.dataset.tab);setTimeout(()=>{el.classList.remove('show-tip')},1600);});});
+const homeHud=document.querySelector('.hud');
+function openScreen(tab){
+  // Home = base HUD only, don't show screen-home (it would cover HUD)
+  if(tab!=='home'){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    const s=document.getElementById('screen-'+tab);
+    if(s)s.classList.add('active');
+  }else{
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  }
+  document.querySelector('.hud').style.display = (tab==='home')?'grid':'none';
+  document.querySelector('.minigrid').style.display=(tab==='home')?'grid':'none';
+  document.querySelectorAll('.nav-ico').forEach(n=>n.classList.remove('expand','show-tip','active'));
+  const nav=document.querySelector(`.nav-ico[data-tab="${tab}"]`);
+  if(nav)nav.classList.add('active');
+  // restore fab when leaving bot screen (transferred back)
+    const fab=document.getElementById('fabChat');
+    if(tab!=='bot'&&fab){fab.style.display='';fab.classList.add('min');fab.classList.remove('full');}
+    // fab only visible on home
+    if(fab)fab.style.display=(tab==='home'?'flex':'none');
+  }
+document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>openScreen('home'));
+
+/* MINI GRAPHS */
+const MG=[{k:'cpu',n:'CPU',c:'#ff1744'},{k:'ram',n:'MEM',c:'#ffd54a'},{k:'gpu',n:'GPU',c:'#74f5ff'},{k:'disk',n:'DISK',c:'#69ffc0'},{k:'batt',n:'BATT',c:'#ffd54a'}];
+const mh={};const MAXH=24;
+MG.forEach(m=>mh[m.k]=Array(MAXH).fill(m.k==='batt'?82:30));
+function buildMini(){const g=document.getElementById('minigrid');g.innerHTML='';MG.forEach(m=>{const c=document.createElement('div');c.className='mg';c.innerHTML=`<div class="mh"><span>${m.n}</span><span class="mv" id="mg${m.k}">--</span></div><svg viewBox="0 0 100 26" preserveAspectRatio="none"><polyline id="mg${m.k}line" fill="none" stroke="${m.c}" stroke-width="1.3" points=""/></svg>`;g.appendChild(c);});}
+function updMini(){MG.forEach(m=>{const h=mh[m.k];const pts=h.map((v,i)=>`${(i/(MAXH-1)*100).toFixed(1)},${(26-(v/100)*24).toFixed(1)}`).join(' ');const l=document.getElementById('mg'+m.k+'line');if(l)l.setAttribute('points',pts);const v=document.getElementById('mg'+m.k);if(v)v.textContent=Math.round(h[h.length-1])+(m.k==='batt'?'%':'%');});}
+buildMini();
+
+/* REAL DATA: fetch from core.py /api/telemetry
+   CORE_URL resolution: localhost -> local core; production -> ?core= param or meta tag
+*/
+(function(){
+  const params = new URLSearchParams(location.search);
+  const q = params.get('core');
+  const meta = document.querySelector('meta[name="jarvis-core"]');
+  const metaUrl = meta ? meta.getAttribute('content') : '';
+  window.CORE_URL = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+    ? 'http://' + location.host
+    : (q || metaUrl || 'm');
+})();
+const CORE_URL = window.CORE_URL;
+let coreOnline=true;
+const demo={cpu:null,ram:null,gpu:null,disk:null,net:null,batt:null,pbatt:null,pram:null,pstore:null,pcpu:null,wbatt:null,whr:null};let devicesCache={};
+async function fetchTelemetry(){try{const r=await fetch(CORE_URL+'/api/telemetry',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();updateFromAPI(d);coreOnline=true;}catch(e){coreOnline=false;}}
+function updateFromAPI(d){const t=d.desktop_telemetry||{};demo.cpu=t.cpu_percent||5;demo.ram=t.mem_percent||42;demo.gpu=t.gpu_percent!==null?t.gpu_percent:0;demo.disk=t.disk_percent||56;demo.net=(t.net_down_kbps||0)/100;const devs=d.devices||{};let nodeCount=1;const ml=document.getElementById('meshList');if(ml){let h='';for(const sid in devs){const dev=devs[sid];devicesCache[dev.kind]=dev;nodeCount++;const b=dev.battery!=null?Math.round(dev.battery):'--';const kd=dev.kind==='phone'?'📱':dev.kind==='watch'?'⌚':'🖥️';h+=`<div class="mnode"><span class="mk">${kd} ${dev.device_name||dev.kind}</span><span class="mv">${b}%</span></div>`;}if(devs.desktop)nodeCount++;h+=`<div class="mnode"><span class="mk">🖥️ DESKTOP CORE</span><span class="mv">ONLINE</span></div>`;ml.innerHTML=h;}const mc=document.getElementById('meshCount');if(mc)mc.textContent=nodeCount;for(const sid in devs){const dev=devs[sid];if(dev.kind==='phone'){demo.pbatt=(dev.battery!=null?dev.battery:null);}if(dev.kind==='watch'){demo.wbatt=(dev.battery!=null?dev.battery:null);}}const pwn=document.getElementById('phoneWatchName');const pwb=document.getElementById('phoneWatchBatt');if(devicesCache.watch){if(pwn)pwn.textContent=devicesCache.watch.device_name||'Watch';if(pwb)pwb.textContent=(devicesCache.watch.battery!=null?Math.round(devicesCache.watch.battery)+'%':'—');setWatchBatt(devicesCache.watch.battery!=null?devicesCache.watch.battery:0);const whrEl=document.getElementById('watchHR');if(whrEl&&devicesCache.watch.heart_rate!=null)whrEl.textContent=Math.round(devicesCache.watch.heart_rate);}else{setWatchBatt(0);}const desktop=devicesCache.desktop;if(desktop&&desktop.battery!==undefined&&desktop.battery!==null){demo.batt=desktop.battery;}refreshPhoneStatus();}
+fetchTelemetry();
+const C=2*Math.PI;
+function setPie(id,pct,r){const c=document.getElementById(id);const circ=C*r;c.setAttribute('stroke-dasharray',circ);c.setAttribute('stroke-dashoffset',circ*(1-pct/100));}
+setPie('pieCpu',demo.cpu,94);setPie('pieRam',demo.ram,82);setPie('pieGpu',demo.gpu,70);
+/* LIVE MESH SYNC: WebSocket to core for real-time device/notification events */
+(function(){
+  if(location.hostname==='localhost'||location.hostname==='127.0.0.1') return;
+  try{
+    const ws = new WebSocket('wss://' + CORE_URL.split('//')[1] + '/ws/events');
+    ws.onmessage = (ev)=>{ try{
+      const e = JSON.parse(ev.data);
+      if(e.type==='device_registered'||e.type==='config_update_available'||e.type==='notification'){
+        coreOnline=true; fetchTelemetry();
+        if(e.type==='notification' && e.notification) showToast(e.notification.title||'JARVIS', e.notification.body||'');
+      }
+    }catch(_){} };
+    ws.onerror = ()=>{};
+  }catch(_){}
+})();
+setInterval(async()=>{
+  await fetchTelemetry();
+  // Only jitter demo values if core is offline
+  if(!coreOnline){
+    demo.cpu=Math.max(5,Math.min(95,demo.cpu+(Math.random()*8-4)));demo.ram=Math.max(20,Math.min(90,demo.ram+(Math.random()*4-2)));demo.gpu=Math.max(5,Math.min(95,demo.gpu+(Math.random()*10-5)));demo.disk=Math.max(30,Math.min(85,demo.disk+(Math.random()*2-1)));demo.batt=Math.max(5,Math.min(100,demo.batt-0.03));demo.net=Math.max(2,Math.min(140,demo.net+(Math.random()*20-10)));demo.pbatt=Math.max(5,Math.min(100,demo.pbatt-0.02));demo.pram=Math.max(30,Math.min(90,demo.pram+(Math.random()*6-3)));demo.pstore=Math.max(40,Math.min(80,demo.pstore+(Math.random()*2-1)));demo.pcpu=Math.max(5,Math.min(95,demo.pcpu+(Math.random()*10-5)));
+  }
+  mh.cpu.push(demo.cpu==null?0:demo.cpu);mh.cpu.shift();mh.ram.push(demo.ram==null?0:demo.ram);mh.ram.shift();mh.gpu.push(demo.gpu==null?0:demo.gpu);mh.gpu.shift();mh.disk.push(demo.disk==null?0:demo.disk);mh.disk.shift();mh.batt.push(demo.batt==null?0:demo.batt);mh.batt.shift();updMini();
+  const fmt=v=>v==null?'—':Math.round(v)+'%';
+  document.getElementById('cpu').textContent=fmt(demo.cpu);document.getElementById('gpu').textContent=fmt(demo.gpu);document.getElementById('disk').textContent=fmt(demo.disk);document.getElementById('batt').textContent=fmt(demo.batt);document.getElementById('sbBatt').textContent=fmt(demo.batt);
+  const sb=document.getElementById('sbStatus');if(sb)sb.textContent=coreOnline?'CORE ONLINE':'CORE OFFLINE';
+  const sbd=document.querySelector('.statusbar .dot');if(sbd)sbd.style.background=coreOnline?'var(--green)':'#ff5252';
+  setPie('pieCpu',demo.cpu==null?0:demo.cpu,94);setPie('pieRam',demo.ram==null?0:demo.ram,82);setPie('pieGpu',demo.gpu==null?0:demo.gpu,70);
+},1200);
+function tick(){document.getElementById('sbClock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+setInterval(tick,1000);tick();
+
+/* THEME CONTROL */
+const THEME_KEYS=[['--c-spider','Spider','#ffffff'],['--c-reactor','Reactor','#ff1744'],['--c-ring1','Ring 1','#ff1744'],['--c-ring2','Ring 2','#ffd54a'],['--c-ring3','Ring 3','#74f5ff'],['--c-chip','Chips','#ff1744'],['--c-text','Text','#f3dde1'],['--c-bg','BG','#050102'],['--c-panel','Panel','rgba(14,3,6,.74)'],['--c-line','Lines','rgba(255,23,68,.2)'],['--c-grid','Grid','#ff1744']];
+const PRESETS={spidey:{'--c-spider':'#ffffff','--c-reactor':'#ff1744','--c-ring1':'#ff1744','--c-ring2':'#ffd54a','--c-ring3':'#74f5ff','--c-chip':'#ff1744','--c-text':'#f3dde1','--c-bg':'#050102','--c-panel':'rgba(14,3,6,.74)','--c-line':'rgba(255,23,68,.2)','--c-grid':'#ff1744'},crimson:{'--c-spider':'#ffe0e6','--c-reactor':'#ff3b5c','--c-ring1':'#ff3b5c','--c-ring2':'#ff7b94','--c-ring3':'#ffb3c1','--c-chip':'#ff3b5c','--c-text':'#ffe8ec','--c-bg':'#0a0305','--c-panel':'rgba(20,4,8,.74)','--c-line':'rgba(255,59,92,.25)','--c-grid':'#ff3b5c'},gold:{'--c-spider':'#fff4d6','--c-reactor':'#ffd54a','--c-ring1':'#ffd54a','--c-ring2':'#ffb300','--c-ring3':'#fff','--c-chip':'#ffd54a','--c-text':'#fff4d6','--c-bg':'#0a0802','--c-panel':'rgba(20,16,4,.74)','--c-line':'rgba(255,213,74,.25)','--c-grid':'#ffd54a'},venom:{'--c-spider':'#d6ffd6','--c-reactor':'#69ffc0','--c-ring1':'#69ffc0','--c-ring2':'#3aff9e','--c-ring3':'#a8ffd6','--c-chip':'#69ffc0','--c-text':'#d6ffd6','--c-bg':'#020a06','--c-panel':'rgba(4,20,14,.74)','--c-line':'rgba(105,255,192,.25)','--c-grid':'#69ffc0'}};
+function toHex(c){if(c.startsWith('#'))return c.length===4?'#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3]:c.slice(0,7);if(c.startsWith('rgba')||c.startsWith('rgb')){const m=c.match(/rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)/);if(m)return '#'+[m[1],m[2],m[3]].map(x=>parseInt(x).toString(16).padStart(2,'0')).join('');}return '#ff1744'}
+function updateAlpha(key,hex){const alphas={'--c-panel':.74,'--c-line':.2,'--c-grid':1};const a=alphas[key];if(!a)return;const r=parseInt(hex.slice(1,3),16);const g=parseInt(hex.slice(3,5),16);const b=parseInt(hex.slice(5,7),16);document.documentElement.style.setProperty(key,'rgba('+r+','+g+','+b+','+a+')');}
+function buildThemeControls(){const wrap=document.getElementById('themeControls');if(!wrap)return;wrap.innerHTML='';THEME_KEYS.forEach(([k,label,def])=>{const cur=getComputedStyle(document.documentElement).getPropertyValue(k).trim()||def;const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:6px;font-size:8px;font-family:Orbitron;color:var(--muted)';row.innerHTML=`<span style="flex:1;letter-spacing:1px">${label}</span><input type="color" data-k="${k}" value="${toHex(cur)}" style="width:26px;height:20px;border:1px solid var(--c-line);background:none;cursor:pointer">`;wrap.appendChild(row);});wrap.querySelectorAll('input[type=color]').forEach(inp=>{inp.addEventListener('input',()=>{document.documentElement.style.setProperty(inp.dataset.k,inp.value);updateAlpha(inp.dataset.k,inp.value);});});}
+function applyPreset(name){const p=PRESETS[name];if(!p)return;for(const k in p){document.documentElement.style.setProperty(k,p[k]);const hex=toHex(p[k]);updateAlpha(k,hex);}buildThemeControls();}
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>applyPreset(b.dataset.preset));
+document.getElementById('resetTheme')&&(document.getElementById('resetTheme').onclick=()=>{THEME_KEYS.forEach(([k,,def])=>{document.documentElement.style.setProperty(k,def);updateAlpha(k,toHex(def));});buildThemeControls();});
+document.getElementById('saveTheme')&&(document.getElementById('saveTheme').onclick=()=>{const t={};THEME_KEYS.forEach(([k])=>{t[k]=getComputedStyle(document.documentElement).getPropertyValue(k).trim()});try{localStorage.setItem('jarvis_theme',JSON.stringify(t));}catch(e){}});
+buildThemeControls();
+
+/* === INTERACTIVE WIDGETS === */
+// Toggles
+document.querySelectorAll('[data-tg]').forEach(t=>t.onclick=()=>{t.classList.toggle('on');t.textContent=t.classList.contains('on')?'ON':'OFF';});
+// Watch battery ring
+function setWatchBatt(pct){const c=document.getElementById('watchBatt');if(!c)return;const circ=2*Math.PI*34;c.setAttribute('stroke-dasharray',circ);c.setAttribute('stroke-dashoffset',circ*(1-pct/100));const p=document.getElementById('watchBattPct');if(p)p.textContent=Math.round(pct)+'%';}
+setWatchBatt(0);
+// Floating chat bot
+const fab=document.getElementById('fabChat');
+// Shared: ask JARVIS via Core gateway (/api/chat -> Hermes)
+async function jarvisAsk(msg){
+  try{
+    const r=await fetch(CORE_URL+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg}),cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const d=await r.json();
+    return (d.reply||'...').toString();
+  }catch(e){return 'JARVIS: link error — '+e.message;}
+}
+function appendMsg(box,who,text){if(!box)return;box.innerHTML+=`<div class="${who==='You'?'fab-msg me':'fab-msg bot'}"><b>${who}:</b> ${text}</div>`;box.scrollTop=box.scrollHeight;}
+document.getElementById('fabHead').onclick=()=>{
+  if(fab.classList.contains('min')){fab.classList.remove('min');fab.classList.add('full');document.getElementById('fabState').textContent='OPEN';document.getElementById('fabInput').focus();}
+  else{fab.classList.remove('full');fab.classList.add('min');document.getElementById('fabState').textContent='TAP TO OPEN';}
+};
+async function fabSend(){const i=document.getElementById('fabInput');const b=document.getElementById('fabBody');if(!i||!b)return;const v=i.value.trim();if(!v)return;i.value='';appendMsg(b,'You',v);const rep=await jarvisAsk(v);appendMsg(b,'JARVIS',rep);}
+document.getElementById('fabSend').onclick=fabSend;
+document.getElementById('fabInput').addEventListener('keydown',e=>{if(e.key==='Enter')fabSend();});
+// EXPAND → open dedicated CHAT BOT screen, transfer context, hide fab
+const fabExpand=document.getElementById('fabExpand');
+if(fabExpand)fabExpand.onclick=(e)=>{
+  e.stopPropagation();
+  // transfer fab messages into bot screen
+  const fb=document.getElementById('fabBody');const bl=document.getElementById('botlog');
+  if(fb&&bl){bl.innerHTML=fb.innerHTML;}
+  // collapse + hide fab (transferred to new window)
+  fab.classList.remove('full');fab.classList.add('min');fab.style.display='none';
+  document.getElementById('fabState').textContent='TAP TO OPEN';
+  openScreen('bot');
+};
+// BOT screen handlers
+async function botSend(){const i=document.getElementById('botInput');const b=document.getElementById('botlog');if(!i||!b)return;const v=i.value.trim();if(!v)return;i.value='';appendMsg(b,'You',v);const rep=await jarvisAsk(v);appendMsg(b,'JARVIS',rep);}
+const bs=document.getElementById('botSend');if(bs)bs.onclick=botSend;
+const bi=document.getElementById('botInput');if(bi)bi.addEventListener('keydown',e=>{if(e.key==='Enter')botSend();});
+async function chatSend(){const i=document.getElementById('chatInput');const b=document.getElementById('chatlog');if(!i||!b)return;const v=i.value.trim();if(!v)return;i.value='';appendMsg(b,'You',v);const rep=await jarvisAsk(v);appendMsg(b,'JARVIS',rep);}
+const cs=document.getElementById('chatSend');if(cs)cs.onclick=chatSend;
+const ci=document.getElementById('chatInput');if(ci)ci.addEventListener('keydown',e=>{if(e.key==='Enter')chatSend();});
+
+// Live data update for all screens (uses demo telemetry)
+const W=300,H=60,MAXP=60;
+const hist={cpu:[],ram:[],gpu:[],net:[],wbatt:[],whr:[],pbatt:[],pram:[],pstore:[],pcpu:[]};
+for(const k in hist){for(let i=0;i<MAXP;i++)hist[k].push(30);}
+function pushHist(k,v){hist[k].push(v);if(hist[k].length>MAXP)hist[k].shift();}
+function drawLine(id,arr,max=100){const el=document.getElementById(id);if(!el)return;const pts=arr.map((v,i)=>`${(i/(MAXP-1)*W).toFixed(1)},${(H-(v/max)*H).toFixed(1)}`).join(' ');el.setAttribute('points',pts);}
+function syncLive(){
+  const fmt=v=>v==null?'—':Math.round(v)+'%';
+  const fmt1=v=>v==null?'—':(Math.round(v*10)/10);
+  pushHist('cpu',demo.cpu==null?0:demo.cpu);pushHist('ram',demo.ram==null?0:demo.ram);pushHist('gpu',demo.gpu==null?0:demo.gpu);pushHist('net',demo.net==null?0:demo.net);
+  pushHist('wbatt',demo.batt==null?0:demo.batt);pushHist('whr',0);
+  pushHist('pbatt',demo.pbatt==null?0:demo.pbatt);pushHist('pram',demo.pram==null?0:demo.pram);pushHist('pstore',demo.pstore==null?0:demo.pstore);pushHist('pcpu',demo.pcpu==null?0:demo.pcpu);
+  // HOME graphs
+  drawLine('gHomeCpu',hist.cpu);drawLine('gHomeRam',hist.ram);drawLine('gHomeGpu',hist.gpu);
+  drawLine('gHomeNet',hist.net,150);
+  const hc=document.getElementById('homeCpu');if(hc)hc.textContent=fmt(demo.cpu);
+  const hn=document.getElementById('homeNet');if(hn)hn.textContent=fmt1(demo.net);
+  // SYS graphs
+  drawLine('gSysCpu',hist.cpu);drawLine('gSysRam',hist.ram);drawLine('gSysGpu',hist.gpu);
+  drawLine('gSysNet',hist.net,150);
+  const sc=document.getElementById('sysCpu');if(sc)sc.textContent=fmt(demo.cpu);
+  const sct=document.getElementById('sysCpuT');if(sct)sct.textContent=fmt(demo.cpu);
+  const srt=document.getElementById('sysRamT');if(srt)srt.textContent=fmt(demo.ram);
+  const sgt=document.getElementById('sysGpuT');if(sgt)sgt.textContent=fmt(demo.gpu);
+  const sn=document.getElementById('sysNet');if(sn)sn.textContent=fmt1(demo.net);
+  const dn=document.getElementById('sysDown');if(dn)dn.textContent=fmt1(demo.net);
+  const up=document.getElementById('sysUp');if(up)up.textContent=fmt1(demo.net==null?0:demo.net*0.3);
+  const pg=document.getElementById('sysPing');if(pg)pg.textContent=coreOnline?'—':'OFFLINE';
+  // processes: show real DesktopCore + browser if present, else —
+  ['p1','p2','p3','p4','p5'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='—';});
+  // WATCH (real only)
+  drawLine('gWatchBatt',hist.wbatt);drawLine('gWatchHR',hist.whr,120);
+  const wbt=document.getElementById('watchBatt2');if(wbt)wbt.textContent=fmt(demo.batt);
+  const wh=document.getElementById('watchHR');if(wh)wh.textContent='—';
+  const wh2=document.getElementById('watchHR2');if(wh2)wh2.textContent='—';
+  const ws=document.getElementById('watchSteps');if(ws)ws.textContent='—';
+  const wd=document.getElementById('watchDist');if(wd)wd.textContent='—';
+  setWatchBatt(demo.wbatt==null?0:demo.wbatt);
+  // PHONE (real only)
+  drawLine('gPhoneBatt',hist.pbatt);drawLine('gPhoneRam',hist.pram);drawLine('gPhoneStore',hist.pstore);drawLine('gPhoneCpu',hist.pcpu);
+  const pb=document.getElementById('phoneBatt');if(pb)pb.textContent=fmt(demo.pbatt);
+  const pb2=document.getElementById('phoneBatt2');if(pb2)pb2.textContent=fmt(demo.pbatt);
+  const pr=document.getElementById('phoneRam');if(pr)pr.textContent=fmt(demo.pram);
+  const pc=document.getElementById('phoneCpu');if(pc)pc.textContent=fmt(demo.pcpu);
+  const ps=document.getElementById('phoneStore');if(ps)ps.textContent=(demo.pstore==null?'—':Math.round(demo.pstore*2.56)+' / 256 GB');
+    // POWER FLOW (real only)
+    const pfBatt=document.getElementById('pfBattFill');if(pfBatt){const h=52*(demo.batt==null?0:demo.batt)/100;pfBatt.setAttribute('height',h.toFixed(1));pfBatt.setAttribute('y',(34+52-h).toFixed(1));}
+    const pfBattPct=document.getElementById('pfBattPct');if(pfBattPct)pfBattPct.textContent=fmt(demo.batt);
+    const pfCoreLoad=document.getElementById('pfCoreLoad');if(pfCoreLoad)pfCoreLoad.textContent=fmt(demo.cpu);
+    const pfPhoneBatt=document.getElementById('pfPhoneBatt');if(pfPhoneBatt)pfPhoneBatt.textContent=fmt(demo.pbatt);
+    const pfWatchBatt=document.getElementById('pfWatchBatt');if(pfWatchBatt)pfWatchBatt.textContent=fmt(demo.wbatt);
+  }
+
+/* PHONE/WATCH PAIR (real device register) */
+async function pairDevice(kind){
+  const st=document.getElementById('pairStatus');if(st)st.textContent='Pairing '+kind+'…';
+  try{
+    const r=await fetch(CORE_URL+'/device/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:kind,device_name:'Peter '+kind.charAt(0).toUpperCase()+kind.slice(1),client_url:location.href}),cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const d=await r.json();
+    if(st)st.textContent='✅ '+kind+' PAIRED — '+d.client_base+' (node: '+(d.node_id||'—')+')';
+    await fetchTelemetry();
+  }catch(e){if(st)st.textContent='❌ Pair failed: '+e.message+' (core offline?)';}
+}
+document.getElementById('pairPhone')&&(document.getElementById('pairPhone').onclick=()=>pairDevice('phone'));
+document.getElementById('pairWatch')&&(document.getElementById('pairWatch').onclick=()=>pairDevice('watch'));
+document.getElementById('phonePairBtn')&&(document.getElementById('phonePairBtn').onclick=()=>pairDevice('phone'));
+// reflect real phone status on PHONE screen
+function refreshPhoneStatus(){const ph=devicesCache.phone;const pm=document.getElementById('phoneModel');const pl=document.getElementById('phoneLink');if(ph){if(pm)pm.textContent=ph.device_name||'iPhone';if(pl){pl.textContent='ONLINE';pl.style.color='var(--green)';}}else{if(pm)pm.textContent='— (pair karo)';if(pl){pl.textContent='NOT PAIRED';pl.style.color='var(--muted)';}}}
+
+(function(){
+  const d=demo;
+  if(d.cpu>88)toast('cpu_hi','err','CPU ALERT',d.cpu.toFixed(0)+'% usage');
+  if(d.batt<20)toast('batt_lo','warn','BATTERY LOW',d.batt+'% — charging recommended');
+  if(d.gpu>82)toast('gpu_warn','warn','GPU HIGH',d.gpu.toFixed(0)+'% load');
+  if(d.net>120)toast('net_spike','info','NETWORK SPIKE',d.net.toFixed(1)+' MB/s');
+  if(d.pbatt<30)toast('phone_lo','warn','PHONE BATTERY',d.pbatt+'% low');
+})();
+
+/* RF WAVEFORMS */
+(function(){
+  const w=document.getElementById('rfWaveforms');
+  if(!w)return;
+  const devs=[
+    {name:'iPhone',sig:92,color:'var(--cyan)'},
+    {name:'Watch',sig:71,color:'var(--gold)'},
+    {name:'Desktop',sig:100,color:'var(--green)'}
+  ];
+  devs.forEach(dev=>{
+    const wrap=document.createElement('div');
+    wrap.className='rf-dev';
+    const nm=document.createElement('div');nm.className='name';nm.textContent=dev.name+' '+dev.sig+'%';
+    const bars=document.createElement('div');bars.className='rf-bars';
+    for(let i=0;i<12;i++){
+      const b=document.createElement('i');
+      b.className='rf-b';
+      const h=Math.max(20,Math.round(dev.sig-i*5));
+      b.style.height=h+'px';
+      b.style.animationDelay=(i*0.05)+'s';
+      b.style.background=dev.color;
+      b.style.boxShadow='0 0 4px '+dev.color;
+      bars.appendChild(b);
+    }
+    wrap.appendChild(nm);wrap.appendChild(bars);
+    w.appendChild(wrap);
+  });
+})();
+
+/* CUSTOM DASHBOARD BUILDER */
+(function(){
+  const grid=document.getElementById('dashGrid');
+  const clearBtn=document.getElementById('clearDash');
+  const saveBtn=document.getElementById('saveDash');
+  if(!grid)return;
+
+  const WIDGET_TEMPLATES={
+    cpu:()=>'CPU <b style="color:var(--c-reactor)">'+Math.round(demo.cpu)+'%</b>',
+    gpu:()=>'GPU <b style="color:var(--c-ring3)">'+Math.round(demo.gpu)+'%</b>',
+    net:()=>'NET <b style="color:var(--green)">'+demo.net.toFixed(1)+'MB/s</b>',
+    batt:'🔋 <b>'+Math.round(demo.batt)+'%</b>',
+    clock:'🕐 <b id="dashClock">--:--</b>',
+    events:'📜 <b>Events ready</b>'
+  };
+
+  document.querySelectorAll('.dq').forEach(dq=>{
+    dq.addEventListener('dragstart',e=>{
+      e.dataTransfer.setData('text/plain',dq.dataset.w);
+    });
+  });
+
+  grid.addEventListener('dragover',e=>{e.preventDefault();grid.classList.add('over');});
+  grid.addEventListener('dragleave',()=>grid.classList.remove('over'));
+  grid.addEventListener('drop',e=>{
+    e.preventDefault();grid.classList.remove('over');
+    const w=e.dataTransfer.getData('text/plain');
+    addWidget(w);
+  });
+
+  function addWidget(type){
+    const dropHint=grid.querySelector('.drop-hint');
+    if(dropHint)dropHint.style.display='none';
+    const w=document.createElement('div');
+    w.className='dash-widget bg-'+(type==='cpu'?'reactor':type==='gpu'?'cyan':type==='net'?'green':type==='batt'?'gold':'reactor');
+    w.dataset.type=type;
+    const colors={cpu:'var(--c-reactor)',gpu:'var(--c-ring3)',net:'var(--green)',batt:'var(--gold)',clock:'var(--c-ring3)',events:'var(--cyan)'};
+    let content;
+    if(typeof WIDGET_TEMPLATES[type]==='function')content=WIDGET_TEMPLATES[type]();
+    else content=WIDGET_TEMPLATES[type];
+    w.innerHTML='<div class="dw-close" onclick="this.parentElement.remove()">×</div>'+content;
+    w.querySelector('b').style.display='block';
+    w.querySelector('b').style.color=colors[type];
+    w.querySelector('b').style.fontWeight='700';
+    w.querySelector('b').style.textAlign='center';
+    w.style.order=Math.random();
+    grid.appendChild(w);
+    wireWidget(w,type);
+  }
+
+  function wireWidget(w,type){
+    if(type==='clock'){
+      const upd=()=>{const el=w.querySelector('#dashClock');if(el){const d=new Date();el.textContent=d.getHours()+':'+d.getMinutes().toString().padStart(2,'0');}};upd();setInterval(upd,1000);
+    }
+    if(['cpu','gpu','net'].includes(type)){
+      const upd=()=>{const b=w.querySelector('b');if(b)b.textContent=Math.round(type==='net'?demo.net:demo[type])+ (type==='net'?'MB/s':'%');};
+      upd();setInterval(upd,600);
+    }
+  }
+
+  if(clearBtn)clearBtn.onclick=()=>{grid.innerHTML='<div class="drop-hint">Drop widgets here to build your dashboard</div>';};
+  if(saveBtn)saveBtn.onclick=()=>{
+    const types=[];grid.querySelectorAll('.dash-widget').forEach(w=>types.push(w.dataset.type));
+    if(types.length){toast('dash_save','info','Dashboard Saved',types.length+' widgets saved');localStorage.setItem('_dash',JSON.stringify(types));}
+    else toast('dash_empty','warn','Nothing to save','Add widgets first!');
+  };
+
+  /* load saved layout */
+  const saved=localStorage.getItem('_dash');
+  if(saved){try{JSON.parse(saved).forEach(t=>addWidget(t));}catch(e){}}
+})();
+(function(){const w=document.getElementById('voiceWave');if(!w)return;for(let i=0;i<24;i++){const b=document.createElement('i');b.style.animationDelay=(Math.random()*0.6)+'s';b.style.animationDuration=(0.4+Math.random()*0.5)+'s';w.appendChild(b);}})();
+
+/* SCENE MODES */
+document.querySelectorAll('.scene-btn').forEach(b=>b.onclick=()=>{
+  document.body.className='';
+  const s=b.dataset.scene;
+  if(s!=='none')document.body.classList.add('scene-'+s);
+  document.querySelectorAll('.scene-btn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+});
+
+/* COMMAND PALETTE */
+const CMDS=[
+  ['Lock Desktop','LOCK DESKTOP'],
+  ['Desktop Screenshot','DESKTOP SHOT'],
+  ['Ping Phone','PING PHONE'],
+  ['System Status','SYS'],
+  ['Open Mesh','MESH'],
+  ['Open Watch','WATCH'],
+  ['Open Phone','PHONE'],
+  ['Open Chat Bot','BOT'],
+  ['Universal Config','SET'],
+  ['Scene: Combat','SCENE_COMBAT'],
+  ['Scene: Stealth','SCENE_STEALTH'],
+  ['Scene: Focus','SCENE_FOCUS'],
+  ['Reset Scene','SCENE_NONE']
+];
+const cmdk=document.getElementById('cmdk');
+const cmdkIn=document.getElementById('cmdkIn');
+const cmdkList=document.getElementById('cmdkList');
+let cmdSel=0;
+function renderCmd(filter=''){cmdSel=0;cmdkList.innerHTML='';CMDS.filter(c=>c[0].toLowerCase().includes(filter.toLowerCase())).forEach((c,i)=>{const d=document.createElement('div');d.className='cmdk-item'+(i===0?' sel':'');d.innerHTML=`<span>${c[0]}</span><span class="ci">${c[1]}</span>`;d.onclick=()=>runCmd(c[1]);cmdkList.appendChild(d);});}
+function openCmdk(){cmdk.classList.add('open');cmdkIn.value='';renderCmd();setTimeout(()=>cmdkIn.focus(),50);}
+function closeCmdk(){cmdk.classList.remove('open');}
+function runCmd(action){
+  closeCmdk();
+  if(action.startsWith('SCENE_')){const s=action.split('_')[1];document.body.className='';if(s!=='NONE')document.body.classList.add('scene-'+s.toLowerCase());document.querySelectorAll('.scene-btn').forEach(x=>x.classList.remove('active'));const sb=document.querySelector(`.scene-btn[data-scene="${s==='NONE'?'none':s.toLowerCase()}"]`);if(sb)sb.classList.add('active');return;}
+  const map={LOCK:'',DESKTOP:'',PING:'',SYS:'sys',MESH:'mesh',WATCH:'watch',PHONE:'phone',BOT:'bot',SET:'set'};
+  if(map[action]!==undefined)openScreen(map[action]);
+}
+cmdkIn.addEventListener('input',()=>renderCmd(cmdkIn.value));
+cmdkIn.addEventListener('keydown',e=>{
+  const items=cmdkList.querySelectorAll('.cmdk-item');
+  if(e.key==='ArrowDown'){cmdSel=Math.min(items.length-1,cmdSel+1);}
+  else if(e.key==='ArrowUp'){cmdSel=Math.max(0,cmdSel-1);}
+  else if(e.key==='Enter'){const it=CMDS.filter(c=>c[0].toLowerCase().includes(cmdkIn.value.toLowerCase()))[cmdSel];if(it)runCmd(it[1]);return;}
+  else if(e.key==='Escape'){closeCmdk();return;}
+  items.forEach((it,i)=>it.classList.toggle('sel',i===cmdSel));
+});
+cmdk.addEventListener('click',e=>{if(e.target===cmdk)closeCmdk();});
+// Global shortcut: Ctrl/Cmd+K or long-press core? use Ctrl+K
+window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();cmdk.classList.contains('open')?closeCmdk():openCmdk();}});
+// double-tap reactor opens palette too
+let coreTaps=0,coreTimer=null;
+document.querySelector('.core').addEventListener('click',()=>{coreTaps++;clearTimeout(coreTimer);coreTimer=setTimeout(()=>{if(coreTaps>=2)openCmdk();coreTaps=0;},300);});
+
+/* FILE TRANSFER BEAM */
+(function(){
+  const dz=document.getElementById('dropZone');
+  const bl=document.getElementById('beamLayer');
+  let target='phone';
+  if(!dz||!bl)return;
+  dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('active');});
+  dz.addEventListener('dragleave',e=>{dz.classList.remove('active');});
+  dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('active');fireBeam(target);});
+  document.querySelectorAll('.tbtn').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tbtn').forEach(x=>x.classList.remove('active'));b.classList.add('active');target=b.dataset.target;});
+  function fireBeam(t){
+    const b=document.createElement('div');
+    b.className='beam';
+    const angles={phone:-30,watch:-70,desktop:30};
+    b.style.setProperty('--angle',angles[t]+'deg');
+    bl.appendChild(b);
+    b.addEventListener('animationend',()=>b.remove());
+    logEvent('FILE TRANSFER → '+t.toUpperCase());
+  }
+})();
+
+function logEvent(msg){
+  const el=document.getElementById('eventLog');
+  if(!el)return;
+  const t=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  el.textContent='['+t+'] '+msg+'\n'+el.textContent;
+}
+
+let TOAST_TYPES={};function toast(key,cls,title,body=title){const k=TOAST_TYPES[key];if(k&&Date.now()-k.ts<8000)return;k=TOAST_TYPES[key]={ts:Date.now()};toastNow(cls,title,body);}function toastNow(cls,title,body){const l=document.getElementById('toastLayer');if(!l)return;const d=document.createElement('div');d.className='toast '+cls;d.innerHTML='<b>'+title+'</b><span>'+(body||'')+'</span><span class="x">×</span>';d.querySelector('.x').onclick=()=>d.remove();l.appendChild(d);setTimeout(()=>d.remove(),4000);}
+function showToast(title,body){toast('ws_'+Math.random().toString(36).slice(2),'info',title,body);}
+
+setInterval(syncLive,1200);
+syncLive();
+
+</script>
+</body>
+</html>
